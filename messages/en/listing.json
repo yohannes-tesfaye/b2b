@@ -45,5 +45,12 @@
       "deliveryOptions": "Describe shipping terms and timing.",
       "images": "Add up to 6 links, each starting with http:// or https://."
     }
+  },
+  "adminApproval": {
+    "label": "Require approval for new listings",
+    "help": "When on, new listings wait for admin review before going live.",
+    "on": "New listings now require approval.",
+    "off": "New listings now go live immediately.",
+    "error": "Could not update the approval setting."
   }
 }

@@ -9,6 +9,8 @@ import type { AdminListingQuery } from "@/lib/admin-listings-query";
 import { AdminListingsFilters } from "@/components/dashboard/admin-listings-filters";
 import { AdminListingsStats } from "@/components/dashboard/admin-listings-stats";
 import { AdminListingsModerationTable } from "@/components/dashboard/admin-listings-moderation-table";
+import { ListingApprovalToggle } from "@/components/dashboard/listing-approval-toggle";
+import { getRequireListingApproval } from "@/features/listings/settings";
 
 type SearchParams = Promise<{
   page?: string;
@@ -44,7 +46,8 @@ export default async function AdminListingsPage({
     expiring: sp.expiring === "1",
   });
 
-  const [counts, { listings, total }] = await Promise.all([
+  const [requireApproval, counts, { listings, total }] = await Promise.all([
+    getRequireListingApproval(),
     getAdminListingCounts(),
     getAdminListings({ filters, page, pageSize }),
   ]);
@@ -69,6 +72,7 @@ export default async function AdminListingsPage({
         </p>
       </div>
 
+      <ListingApprovalToggle initialEnabled={requireApproval} />
       <AdminListingsStats counts={counts} query={query} />
       <AdminListingsFilters query={query} />
       <AdminListingsModerationTable

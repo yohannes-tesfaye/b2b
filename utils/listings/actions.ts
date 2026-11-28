@@ -4,6 +4,10 @@ import { revalidatePath } from "next/cache";
 import { getCurrentUser } from "@/lib/current-user";
 import { prisma } from "@/lib/prisma";
 import { addDays, effectiveStatus } from "@/lib/listings";
+import {
+  getRequireListingApproval,
+  initialListingStatus,
+} from "@/features/listings/settings";
 import { buildListingSearchText } from "@/lib/search";
 import { parseTagSlugs, tagSlugToLabel } from "@/lib/slug";
 import { countryName } from "@/lib/countries";
@@ -223,12 +227,14 @@ export async function createListing(
   }
 
   const payload = listingPayload(parsed.data);
+  const requireApproval = await getRequireListingApproval();
+  const status = initialListingStatus(requireApproval);
   const saveData = {
     ...payload,
     userId: user.id,
-    // Listings are auto-approved: published immediately, no admin review. The
-    // expiry clock starts now.
-    status: "active",
+    // Admin-controlled: when approval is required the listing waits for
+    // review; otherwise it is auto-approved and goes live immediately.
+    status,
     expiresAt: addDays(new Date(), parsed.data.durationDays),
   };
   console.log("[createListing] saving", {
@@ -251,7 +257,7 @@ export async function createListing(
       data: {
         listingId: listing.id,
         fromStatus: null,
-        toStatus: "active",
+        toStatus: status,
         changedById: user.id,
       },
     });
@@ -260,7 +266,10 @@ export async function createListing(
 
     return {
       status: "success",
-      message: "Listing is live.",
+      message:
+        status === "pending"
+          ? "Listing submitted for review."
+          : "Listing is live.",
       redirectTo: dashboardPath("/listings"),
     };
   } catch (error) {
