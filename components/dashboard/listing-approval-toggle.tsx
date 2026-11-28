@@ -31,7 +31,10 @@ export function ListingApprovalToggle({
   };
 
   return (
-    <div className="flex items-start justify-between gap-4 rounded-lg border bg-card p-4">
+    <div
+      id="listing-approval"
+      className="flex scroll-mt-20 items-start justify-between gap-4 rounded-lg border bg-card p-4"
+    >
       <div className="space-y-1">
         <p
           id="require-listing-approval-label"

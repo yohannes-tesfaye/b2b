@@ -21,6 +21,7 @@ import {
 import UserMenu from "@/components/Auth/UserMenu";
 import {
   Building2,
+  ClipboardCheck,
   ClipboardList,
   Heart,
   Inbox,
@@ -127,12 +128,19 @@ export function DashboardShell({
   ];
 
   if (isAdmin) {
-    userItems.push({
-      title: "Admin",
-      url: "/admin",
-      icon: ShieldCheck,
-      exact: true,
-    });
+    userItems.push(
+      {
+        title: "Admin",
+        url: "/admin",
+        icon: ShieldCheck,
+        exact: true,
+      },
+      {
+        title: "Listing approval",
+        url: "/admin/listings#listing-approval",
+        icon: ClipboardCheck,
+      }
+    );
   }
 
   const adminItems: SidebarItem[] = [
@@ -143,6 +151,11 @@ export function DashboardShell({
       url: "/admin/listings",
       icon: ClipboardList,
       badge: pendingListings,
+    },
+    {
+      title: "Approval",
+      url: "/admin/listings#listing-approval",
+      icon: ClipboardCheck,
     },
     // Taxonomy admin is parked for now — see
     // app/[locale]/(main)/(dashboard)/admin/categories/page.disabled.tsx
