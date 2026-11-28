@@ -40,6 +40,7 @@ model User {
   buyerConversations   Conversation[]         @relation("BuyerConversations")
   sellerConversations  Conversation[]         @relation("SellerConversations")
   messagesSent         Message[]
+  siteSettingsUpdated  SiteSetting[]          @relation("SiteSettingUpdates")
 
   @@unique([email])
   @@map("user")
@@ -292,4 +293,18 @@ model Message {
 
   @@index([conversationId, createdAt])
   @@map("message")
+}
+
+// ---------------------------------------------------------------------------
+// Small key/value store for site-wide switches (admin-controlled).
+// ---------------------------------------------------------------------------
+model SiteSetting {
+  key         String   @id
+  value       String
+  updatedAt   DateTime @updatedAt
+  updatedById String?
+  updatedBy   User?    @relation("SiteSettingUpdates", fields: [updatedById], references: [id], onDelete: SetNull)
+
+  @@index([updatedById])
+  @@map("site_setting")
 }
