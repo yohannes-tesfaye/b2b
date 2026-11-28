@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useRef, useTransition } from "react";
-import { Link, useRouter } from "@/i18n/navigation";
+import { Link } from "@/i18n/navigation";
+import { useRouter } from "@/hooks/use-router";
 import {
   MessageCircle,
   Share2,

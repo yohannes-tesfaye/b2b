@@ -1,7 +1,7 @@
 ﻿'use client';
 
 import { useTransition } from "react";
-import { useRouter } from "@/i18n/navigation";
+import { useRouter } from "@/hooks/use-router";
 import { Link } from "@/i18n/navigation";
 import Image from "next/image";
 import {

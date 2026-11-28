@@ -2,7 +2,7 @@
 
 import { useTransition } from "react";
 import { Link } from "@/i18n/navigation";
-import { useRouter } from "@/i18n/navigation";
+import { useRouter } from "@/hooks/use-router";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { effectiveStatus } from "@/lib/listings";

@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState, useActionState } from "react";
 import { useTranslations } from "next-intl";
 import { toast } from "sonner";
-import { useRouter } from "@/i18n/navigation";
+import { useRouter } from "@/hooks/use-router";
 import { useActionFeedback } from "@/hooks/use-action-feedback";
 import {
   clearListingDraft,

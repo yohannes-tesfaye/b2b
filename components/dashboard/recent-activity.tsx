@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { Link } from "@/i18n/navigation";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { CheckCircle, MessageSquare, FileCheck } from "lucide-react";
@@ -31,7 +31,7 @@ export function RecentActivity() {
         <CardTitle className="text-base font-semibold">
           Recent Activity
         </CardTitle>
-        <Link href="#">
+        <Link href="/admin/activity">
           <Button
             variant="ghost"
             size="sm"

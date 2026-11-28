@@ -2,7 +2,8 @@
 
 import { useLocale, useTranslations, hasLocale } from "next-intl";
 import { routing } from "@/i18n/routing";
-import { usePathname, useRouter } from "@/i18n/navigation";
+import { usePathname } from "@/i18n/navigation";
+import { useRouter } from "@/hooks/use-router";
 import {
   Select,
   SelectContent,

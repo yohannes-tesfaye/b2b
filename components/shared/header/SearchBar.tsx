@@ -4,8 +4,7 @@ import { useId, useRef, useState, useEffect } from "react";
 import { CornerDownLeft, Search } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { cn } from "cn";
-import { useRouter } from "@/i18n/navigation";
-
+import { useRouter } from "@/hooks/use-router";
 /**
  * Locale-aware product search. Submits to the real /products listing page.
  */

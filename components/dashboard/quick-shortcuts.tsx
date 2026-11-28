@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { Link } from "@/i18n/navigation";
 import { Card, CardContent } from "@/components/ui/card";
 import { Package, Search, FileText, DollarSign, Settings } from "lucide-react";
 
@@ -45,7 +45,7 @@ export function QuickShortcuts() {
           </Link>
         ))}
       </div>
-      <Link href="#">
+      <Link href="/admin/settings">
         <Card className="border-border/50 bg-card hover:shadow-md hover:-translate-y-0.5 hover:border-primary/50 transition-all duration-200 cursor-pointer">
           <CardContent className="p-3 sm:p-4 flex items-center gap-3">
             <div className="p-3 rounded-full bg-primary/10 text-primary">

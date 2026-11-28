@@ -27,7 +27,8 @@ import {
   Factory,
 } from "lucide-react";
 import { authClient } from "@/lib/auth-client";
-import { Link, useRouter } from "@/i18n/navigation";
+import { Link } from "@/i18n/navigation";
+import { useRouter } from "@/hooks/use-router";
 import { initialsFrom } from "@/lib/profile";
 import { Progress } from "@/components/ui/progress";
 

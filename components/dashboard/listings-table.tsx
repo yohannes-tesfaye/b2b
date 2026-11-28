@@ -1,7 +1,8 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { Link, usePathname, useRouter } from "@/i18n/navigation";
+import { Link, usePathname } from "@/i18n/navigation";
+import { useRouter } from "@/hooks/use-router";
 import { toast } from "sonner";
 import { MoreHorizontal, Package } from "lucide-react";
 import { Badge } from "@/components/ui/badge";

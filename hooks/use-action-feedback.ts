@@ -2,7 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import { toast } from "sonner";
-import { useRouter } from "@/i18n/navigation";
+import { useRouter } from "@/hooks/use-router";
 import type { FormState } from "@/lib/validation/auth";
 
 /**

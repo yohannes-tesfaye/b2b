@@ -1,6 +1,5 @@
 import { getLocale } from "next-intl/server";
 import { redirect } from "@/i18n/navigation";
-
 /**
  * Backwards-compatible redirects for the old dashboard URLs (listings moved to
  * `/dashboard/listings`, moderation moved to `/admin/*`).

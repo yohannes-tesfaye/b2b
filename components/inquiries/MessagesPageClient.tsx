@@ -3,7 +3,8 @@
 import { useState } from "react";
 import { useTranslations } from "next-intl";
 import { Search, Inbox } from "lucide-react";
-import { Link, useRouter } from "@/i18n/navigation";
+import { Link } from "@/i18n/navigation";
+import { useRouter } from "@/hooks/use-router";
 import { Input } from "@/components/ui/input";
 
 interface ConversationItem {

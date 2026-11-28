@@ -9,6 +9,7 @@ import { NextIntlClientProvider } from "next-intl";
 import { getMessages } from "next-intl/server";
 import { routing } from "@/i18n/routing";
 import { ThemeWrapper } from "@/components/shared/ThemeWrapper";
+import Providers from "@/components/providers";
 import { Toaster } from "@/components/ui/sonner";
 import "../globals.css";
 import { TooltipProvider } from "@/components/ui/tooltip";
@@ -56,10 +57,12 @@ export default async function LocaleLayout({
     >
       <body className="min-h-full flex flex-col" suppressHydrationWarning>
         <ThemeWrapper>
-          <NextIntlClientProvider messages={messages}>
-            <TooltipProvider>{children}</TooltipProvider>
-            <Toaster richColors closeButton position="top-center" />
-          </NextIntlClientProvider>
+          <Providers>
+            <NextIntlClientProvider messages={messages}>
+              <TooltipProvider>{children}</TooltipProvider>
+              <Toaster richColors closeButton position="top-center" />
+            </NextIntlClientProvider>
+          </Providers>
         </ThemeWrapper>
       </body>
     </html>

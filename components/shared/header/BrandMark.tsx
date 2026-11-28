@@ -2,7 +2,6 @@ import { Globe2 } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { cn } from "cn";
 import { Link } from "@/i18n/navigation";
-
 /**
  * Brand lockup shared by the desktop header, mobile app bar and mobile drawer.
  */

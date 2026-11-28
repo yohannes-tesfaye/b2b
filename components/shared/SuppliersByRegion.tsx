@@ -58,7 +58,7 @@ function RegionFlag({ code, className }: { code: string; className?: string }) {
  */
 export default function SuppliersByRegion() {
   return (
-    <section className="container-wide py-(--section-space)">
+    <section id="regions" className="container-wide py-(--section-space)">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <p className="type-caption text-brand">Suppliers</p>
