@@ -4,6 +4,7 @@ import { useActionState, useState } from "react";
 import { useTranslations } from "next-intl";
 import { toast } from "sonner";
 import { Link } from "@/i18n/navigation";
+import { Loader2 } from "lucide-react";
 import { Button } from "../ui/button";
 import { Field, FieldLabel, FieldContent, FieldError, FieldSeparator } from "../ui/field";
 import { Input } from "../ui/input";
@@ -21,7 +22,7 @@ import {
 function LogInForm({ next }: { next?: string }) {
   const t = useTranslations("auth");
   const translate = t as unknown as Translate;
-  const [state, formAction] = useActionState(logIn, initialFormState);
+  const [state, formAction, isPending] = useActionState(logIn, initialFormState);
   const [clientErrors, setClientErrors] = useState<Record<string, string>>({});
 
   useActionFeedback(state);
@@ -51,13 +52,21 @@ function LogInForm({ next }: { next?: string }) {
     <form
       action={formAction}
       onSubmit={handleSubmit}
-      className="flex flex-col gap-4"
+      className="flex flex-col gap-5"
     >
       <LocaleField />
       {next ? <input type="hidden" name="next" value={next} /> : null}
-      <h1 className="text-2xl font-semibold">{t("logIn")}</h1>
+
+      <div className="space-y-1">
+        <h1 className="font-heading text-2xl font-semibold tracking-tight">
+          {t("signIn")}
+        </h1>
+      </div>
+
       <Field className="gap-2" data-invalid={Boolean(errors.email)}>
-        <FieldLabel htmlFor="email">{t("email")}</FieldLabel>
+        <FieldLabel htmlFor="email" className="text-sm font-medium">
+          {t("email")}
+        </FieldLabel>
         <FieldContent>
           <Input
             type="email"
@@ -67,16 +76,20 @@ function LogInForm({ next }: { next?: string }) {
             autoComplete="email"
             aria-invalid={Boolean(errors.email)}
             required
+            className="h-11 rounded-xl"
           />
           <FieldError errors={fieldError("email")} />
         </FieldContent>
       </Field>
+
       <Field className="gap-2" data-invalid={Boolean(errors.password)}>
         <div className="flex items-center justify-between gap-2">
-          <FieldLabel htmlFor="password">{t("password")}</FieldLabel>
+          <FieldLabel htmlFor="password" className="text-sm font-medium">
+            {t("password")}
+          </FieldLabel>
           <Link
             href="/forgot-password"
-            className="text-sm text-muted-foreground hover:text-foreground"
+            className="text-sm text-muted-foreground transition-colors hover:text-foreground"
           >
             {t("forgotPassword")}
           </Link>
@@ -90,16 +103,38 @@ function LogInForm({ next }: { next?: string }) {
             autoComplete="current-password"
             aria-invalid={Boolean(errors.password)}
             required
+            className="h-11 rounded-xl"
           />
           <FieldError errors={fieldError("password")} />
         </FieldContent>
       </Field>
-      <FieldSeparator>{t("orContinueWith")}</FieldSeparator>
-      <OAuthButtons />
-      <Button type="submit" className="w-full">{t("logIn")}</Button>
+
+      <div className="flex flex-col gap-3">
+        <Button
+          type="submit"
+          disabled={isPending}
+          className="h-11 w-full rounded-xl"
+        >
+          {isPending ? (
+            <>
+              <Loader2 className="size-4 animate-spin" aria-hidden="true" />
+              {t("signIn")}
+            </>
+          ) : (
+            t("signIn")
+          )}
+        </Button>
+
+        <FieldSeparator>{t("orContinueWith")}</FieldSeparator>
+        <OAuthButtons />
+      </div>
+
       <p className="text-center text-sm text-muted-foreground">
         {t("noAccount")}{" "}
-        <Link href="/sign-up" className="font-medium text-primary hover:underline">
+        <Link
+          href="/sign-up"
+          className="font-medium text-primary underline-offset-4 hover:underline"
+        >
           {t("signUpLink")}
         </Link>
       </p>
@@ -108,4 +143,3 @@ function LogInForm({ next }: { next?: string }) {
 }
 
 export default LogInForm;
-
