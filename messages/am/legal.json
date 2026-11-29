@@ -1,10 +1,22 @@
 {
+  "legal": {
+    "lastUpdated": "መጨረሻ የተሻሻለው፦ {date}",
+    "lastUpdatedDate": "ኖቬምበር 2026",
+    "draftNotice": "ረቂቅ፦ ይህ ጽሑፍ ጊዜያዊ ነው እና ከመጀመሩ በፊት ይገመገማል።",
+    "onThisPage": "በዚህ ገጽ ላይ",
+    "jumpToSection": "ወደ ክፍል ይሂዱ",
+    "backToTop": "ወደ ላይ ተመለስ"
+  },
   "terms": {
     "title": "ውሎች እና ሁኔታዎች",
+    "metaTitle": "ውሎች እና ሁኔታዎች",
+    "metaDescription": "ለ{company} አጠቃቀም ጊዜያዊ ውሎች።",
     "comingSoon": "ይዘቱ በቅርቡ ይመጣል።"
   },
   "privacy": {
     "title": "የግላዊነት ፖሊሲ",
+    "metaTitle": "የግላዊነት ፖሊሲ",
+    "metaDescription": "ለ{company} ጊዜያዊ የግላዊነት መረጃ።",
     "comingSoon": "ይዘቱ በቅርቡ ይመጣል።"
   }
 }

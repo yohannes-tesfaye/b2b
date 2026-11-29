@@ -1,14 +1,26 @@
 import { getTranslations } from "next-intl/server";
+import LegalPage, { type LegalSection } from "@/components/Legal/LegalPage";
+import { LEGAL_COMPANY_NAME } from "@/lib/legal";
+
+export async function generateMetadata() {
+  const t = await getTranslations("terms");
+
+  return {
+    title: t("metaTitle"),
+    description: t("metaDescription", { company: LEGAL_COMPANY_NAME }),
+  };
+}
 
 export default async function TermsPage() {
   const t = await getTranslations("terms");
 
-  return (
-    <main className="flex flex-1 items-center justify-center px-6 py-16">
-      <div className="w-full max-w-2xl rounded-lg border border-border bg-card p-6 sm:p-10">
-        <h1 className="text-2xl font-semibold sm:text-3xl">{t("title")}</h1>
-        <p className="mt-3 text-muted-foreground">{t("comingSoon")}</p>
-      </div>
-    </main>
-  );
+  const sections: LegalSection[] = [
+    {
+      id: "overview",
+      title: t("title"),
+      content: <p>{t("comingSoon")}</p>,
+    },
+  ];
+
+  return <LegalPage title={t("title")} sections={sections} />;
 }

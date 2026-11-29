@@ -1,10 +1,22 @@
 {
+  "legal": {
+    "lastUpdated": "Last updated: {date}",
+    "lastUpdatedDate": "November 2026",
+    "draftNotice": "Draft: this text is temporary and will be reviewed before launch.",
+    "onThisPage": "On this page",
+    "jumpToSection": "Jump to section",
+    "backToTop": "Back to top"
+  },
   "terms": {
     "title": "Terms and Conditions",
+    "metaTitle": "Terms and Conditions",
+    "metaDescription": "Temporary terms for using {company}.",
     "comingSoon": "Content coming soon."
   },
   "privacy": {
     "title": "Privacy Policy",
+    "metaTitle": "Privacy Policy",
+    "metaDescription": "Temporary privacy information for {company}.",
     "comingSoon": "Content coming soon."
   }
 }
