@@ -58,9 +58,10 @@ function LogInForm({ next }: { next?: string }) {
       {next ? <input type="hidden" name="next" value={next} /> : null}
 
       <div className="space-y-1">
-        <h1 className="font-heading text-2xl font-semibold tracking-tight">
-          {t("signIn")}
+        <h1 className="font-heading text-2xl font-semibold tracking-tight sm:text-3xl">
+          {t("welcomeBack")}
         </h1>
+        <p className="text-sm text-muted-foreground">{t("signInSubtitle")}</p>
       </div>
 
       <Field className="gap-2" data-invalid={Boolean(errors.email)}>

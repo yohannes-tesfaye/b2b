@@ -59,9 +59,10 @@ function SignUpForm() {
     >
       <LocaleField />
       <div className="space-y-1">
-        <h1 className="font-heading text-2xl font-semibold tracking-tight">
-          {t("signUp")}
+        <h1 className="font-heading text-2xl font-semibold tracking-tight sm:text-3xl">
+          {t("createFreeAccount")}
         </h1>
+        <p className="text-sm text-muted-foreground">{t("signUpSubtitle")}</p>
       </div>
 
       <Field className="gap-2" data-invalid={Boolean(errors.name)}>

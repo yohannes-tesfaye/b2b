@@ -1,7 +1,7 @@
 import { getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
 import { cn } from "cn";
-import { Globe2 } from "lucide-react";
+import { Globe2, ArrowLeft } from "lucide-react";
 
 function BrandMark({ tone = "primary" }: { tone?: "primary" | "light" }) {
   return (
@@ -36,14 +36,26 @@ export default async function AuthSplitLayout({
 
   return (
     <main className="flex min-h-[calc(100vh-2.5rem)] items-center justify-center bg-background px-4 py-8 sm:px-6 sm:py-12">
-      <div className="grid w-full max-w-5xl overflow-hidden rounded-3xl bg-card shadow-xl ring-1 ring-border/60 lg:grid-cols-2">
-        <section className="p-6 sm:p-10 lg:p-12">
-          <div className="mb-8 flex items-center gap-2.5 lg:hidden">
-            <BrandMark />
-            <span className="font-heading text-lg font-semibold">{t("brandName")}</span>
-          </div>
+      <div className="w-full max-w-5xl">
+        <Link
+          href="/"
+          className="mb-4 inline-flex items-center gap-1.5 text-sm text-muted-foreground transition-colors hover:text-foreground lg:hidden"
+        >
+          <ArrowLeft className="size-4" aria-hidden="true" />
+          {t("backToHome")}
+        </Link>
 
-          {children}
+        <div className="grid overflow-hidden rounded-3xl bg-card shadow-xl ring-1 ring-border/60 lg:grid-cols-2">
+          <section className="p-6 sm:p-10 lg:p-12">
+            <Link
+              href="/"
+              className="mb-8 inline-flex items-center gap-2.5 lg:hidden"
+            >
+              <BrandMark />
+              <span className="font-heading text-lg font-semibold">{t("brandName")}</span>
+            </Link>
+
+            {children}
 
           <p className="mt-6 text-center text-sm text-muted-foreground lg:hidden">
             {prompt}{" "}
@@ -64,10 +76,10 @@ export default async function AuthSplitLayout({
           </div>
 
           <div className="relative">
-            <div className="flex items-center gap-2.5">
+            <Link href="/" className="flex items-center gap-2.5">
               <BrandMark tone="light" />
               <span className="font-heading text-lg font-semibold">{t("brandName")}</span>
-            </div>
+            </Link>
             <h2 className="mt-14 max-w-sm font-heading text-3xl font-semibold leading-tight xl:text-4xl">
               {t("brandHeadline")}
             </h2>
@@ -86,6 +98,7 @@ export default async function AuthSplitLayout({
             </Link>
           </div>
         </aside>
+      </div>
       </div>
     </main>
   );
