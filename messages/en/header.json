@@ -56,6 +56,7 @@
   "topHeader": {
     "signin": "Sign Up",
     "joinFree": "Join free",
-    "contactUs": "Contact us"
+    "contactUs": "Contact us",
+    "help": "Help"
   }
 }

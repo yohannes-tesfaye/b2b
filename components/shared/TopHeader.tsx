@@ -50,14 +50,23 @@ function TopHeader({ variant = "default" }: TopHeaderProps) {
           </div>
 
           {variant === "auth" ? (
-            <Button
-              size="sm"
-              className="h-7 rounded-full px-3 text-xs"
-              render={<Link href="/contact" />}
-              nativeButton={false}
-            >
-              {t("contactUs")}
-            </Button>
+            <>
+              <Link
+                href="/help"
+                className="font-medium text-foreground/80 transition-colors hover:text-foreground"
+              >
+                {t("help")}
+              </Link>
+              <span className="h-3 w-px bg-border" aria-hidden />
+              <Button
+                size="sm"
+                className="h-7 rounded-full px-3 text-xs"
+                render={<Link href="/contact" />}
+                nativeButton={false}
+              >
+                {t("contactUs")}
+              </Button>
+            </>
           ) : (
             <>
               <Link
@@ -65,6 +74,13 @@ function TopHeader({ variant = "default" }: TopHeaderProps) {
                 className="font-medium text-foreground/80 transition-colors hover:text-foreground"
               >
                 {t("joinFree")}
+              </Link>
+              <span className="h-3 w-px bg-border" aria-hidden />
+              <Link
+                href="/help"
+                className="font-medium text-foreground/80 transition-colors hover:text-foreground"
+              >
+                {t("help")}
               </Link>
               <span className="h-3 w-px bg-border" aria-hidden />
               <Link
