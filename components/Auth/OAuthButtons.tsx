@@ -58,7 +58,7 @@ function OAuthButtons() {
           key={id}
           type="button"
           variant="outline"
-          className="w-full"
+          className="h-9 w-full gap-2"
           onClick={() => handleSignIn(id)}
         >
           <Icon />
