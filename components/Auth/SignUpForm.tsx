@@ -4,6 +4,7 @@ import { useActionState, useState } from "react";
 import { useTranslations } from "next-intl";
 import { toast } from "sonner";
 import { Link } from "@/i18n/navigation";
+import { Loader2 } from "lucide-react";
 import { Button } from "../ui/button";
 import { Field, FieldLabel, FieldContent, FieldError, FieldSeparator } from "../ui/field";
 import { Input } from "../ui/input";
@@ -22,7 +23,7 @@ import {
 function SignUpForm() {
   const t = useTranslations("auth");
   const translate = t as unknown as Translate;
-  const [state, formAction] = useActionState(signUp, initialFormState);
+  const [state, formAction, isPending] = useActionState(signUp, initialFormState);
   const [clientErrors, setClientErrors] = useState<Record<string, string>>({});
 
   useActionFeedback(state);
@@ -54,12 +55,19 @@ function SignUpForm() {
     <form
       action={formAction}
       onSubmit={handleSubmit}
-      className="flex flex-col gap-4"
+      className="flex flex-col gap-5"
     >
       <LocaleField />
-      <h1 className="text-2xl font-semibold">{t("signUp")}</h1>
+      <div className="space-y-1">
+        <h1 className="font-heading text-2xl font-semibold tracking-tight">
+          {t("signUp")}
+        </h1>
+      </div>
+
       <Field className="gap-2" data-invalid={Boolean(errors.name)}>
-        <FieldLabel htmlFor="name">{t("name")}</FieldLabel>
+        <FieldLabel htmlFor="name" className="text-sm font-medium">
+          {t("name")}
+        </FieldLabel>
         <FieldContent>
           <Input
             type="text"
@@ -69,12 +77,16 @@ function SignUpForm() {
             autoComplete="name"
             aria-invalid={Boolean(errors.name)}
             required
+            className="h-11 rounded-xl"
           />
           <FieldError errors={fieldError("name")} />
         </FieldContent>
       </Field>
+
       <Field className="gap-2" data-invalid={Boolean(errors.email)}>
-        <FieldLabel htmlFor="email">{t("email")}</FieldLabel>
+        <FieldLabel htmlFor="email" className="text-sm font-medium">
+          {t("email")}
+        </FieldLabel>
         <FieldContent>
           <Input
             type="email"
@@ -84,12 +96,16 @@ function SignUpForm() {
             autoComplete="email"
             aria-invalid={Boolean(errors.email)}
             required
+            className="h-11 rounded-xl"
           />
           <FieldError errors={fieldError("email")} />
         </FieldContent>
       </Field>
+
       <Field className="gap-2" data-invalid={Boolean(errors.password)}>
-        <FieldLabel htmlFor="password">{t("password")}</FieldLabel>
+        <FieldLabel htmlFor="password" className="text-sm font-medium">
+          {t("password")}
+        </FieldLabel>
         <FieldContent>
           <Input
             type="password"
@@ -99,20 +115,23 @@ function SignUpForm() {
             autoComplete="new-password"
             aria-invalid={Boolean(errors.password)}
             required
+            className="h-11 rounded-xl"
           />
           <FieldError errors={fieldError("password")} />
         </FieldContent>
       </Field>
+
       <FieldSeparator>{t("orContinueWith")}</FieldSeparator>
       <OAuthButtons />
+
       <Field className="gap-2" data-invalid={Boolean(errors.terms)}>
-        <div className="flex items-start gap-2">
+        <div className="flex items-start gap-3">
           <Checkbox
             id="terms"
             name="terms"
             value="on"
             aria-invalid={Boolean(errors.terms)}
-            className="mt-0.5"
+            className="mt-1"
           />
           <FieldLabel
             htmlFor="terms"
@@ -123,7 +142,7 @@ function SignUpForm() {
               href="/terms"
               target="_blank"
               rel="noopener noreferrer"
-              className="font-medium text-primary hover:underline"
+              className="font-medium text-primary underline-offset-4 hover:underline"
             >
               {t("termsAndConditions")}
             </Link>{" "}
@@ -132,7 +151,7 @@ function SignUpForm() {
               href="/privacy"
               target="_blank"
               rel="noopener noreferrer"
-              className="font-medium text-primary hover:underline"
+              className="font-medium text-primary underline-offset-4 hover:underline"
             >
               {t("privacyPolicy")}
             </Link>
@@ -140,10 +159,28 @@ function SignUpForm() {
         </div>
         <FieldError errors={fieldError("terms")} />
       </Field>
-      <Button type="submit" className="w-full">{t("signUp")}</Button>
+
+      <Button
+        type="submit"
+        disabled={isPending}
+        className="h-11 w-full rounded-xl"
+      >
+        {isPending ? (
+          <>
+            <Loader2 className="size-4 animate-spin" aria-hidden="true" />
+            {t("signUp")}
+          </>
+        ) : (
+          t("signUp")
+        )}
+      </Button>
+
       <p className="text-center text-sm text-muted-foreground">
-        {t("haveAccount")}
-        <Link href="/log-in" className="font-medium text-primary hover:underline">
+        {t("haveAccount")}{" "}
+        <Link
+          href="/log-in"
+          className="font-medium text-primary underline-offset-4 hover:underline"
+        >
           {t("logInLink")}
         </Link>
       </p>
@@ -152,4 +189,3 @@ function SignUpForm() {
 }
 
 export default SignUpForm;
-
