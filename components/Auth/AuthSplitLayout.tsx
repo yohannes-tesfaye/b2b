@@ -1,0 +1,92 @@
+import { getTranslations } from "next-intl/server";
+import { Link } from "@/i18n/navigation";
+import { cn } from "cn";
+import { Globe2 } from "lucide-react";
+
+function BrandMark({ tone = "primary" }: { tone?: "primary" | "light" }) {
+  return (
+    <span
+      className={cn(
+        "inline-flex size-9 shrink-0 items-center justify-center rounded-xl",
+        tone === "primary"
+          ? "bg-primary text-primary-foreground"
+          : "bg-primary-foreground/15 text-primary-foreground"
+      )}
+    >
+      <Globe2 className="size-5" aria-hidden="true" />
+    </span>
+  );
+}
+
+type AuthSplitLayoutProps = {
+  mode: "sign-in" | "sign-up";
+  children: React.ReactNode;
+};
+
+export default async function AuthSplitLayout({
+  mode,
+  children,
+}: AuthSplitLayoutProps) {
+  const t = await getTranslations("auth");
+
+  const isSignIn = mode === "sign-in";
+  const switchHref = isSignIn ? "/sign-up" : "/log-in";
+  const prompt = isSignIn ? t("brandNewHere") : t("brandWelcomeBack");
+  const switchLabel = isSignIn ? t("switchSignUp") : t("switchSignIn");
+
+  return (
+    <main className="flex min-h-[calc(100vh-2.5rem)] items-center justify-center bg-background px-4 py-8 sm:px-6 sm:py-12">
+      <div className="grid w-full max-w-5xl overflow-hidden rounded-3xl bg-card shadow-xl ring-1 ring-border/60 lg:grid-cols-2">
+        <section className="p-6 sm:p-10 lg:p-12">
+          <div className="mb-8 flex items-center gap-2.5 lg:hidden">
+            <BrandMark />
+            <span className="font-heading text-lg font-semibold">{t("brandName")}</span>
+          </div>
+
+          {children}
+
+          <p className="mt-6 text-center text-sm text-muted-foreground lg:hidden">
+            {prompt}{" "}
+            <Link
+              href={switchHref}
+              className="font-medium text-primary underline-offset-4 hover:underline"
+            >
+              {switchLabel}
+            </Link>
+          </p>
+        </section>
+
+        <aside className="relative hidden overflow-hidden bg-primary p-12 text-primary-foreground lg:flex lg:flex-col lg:justify-between">
+          <div aria-hidden className="pointer-events-none absolute inset-0">
+            <div className="absolute -right-20 -top-24 size-72 rounded-full bg-primary-foreground/10 blur-3xl" />
+            <div className="absolute -bottom-24 -left-20 size-80 rounded-full bg-black/20 blur-3xl" />
+            <div className="absolute left-1/2 top-1/2 size-64 -translate-x-1/2 -translate-y-1/2 rounded-full bg-primary-foreground/5 blur-2xl" />
+          </div>
+
+          <div className="relative">
+            <div className="flex items-center gap-2.5">
+              <BrandMark tone="light" />
+              <span className="font-heading text-lg font-semibold">{t("brandName")}</span>
+            </div>
+            <h2 className="mt-14 max-w-sm font-heading text-3xl font-semibold leading-tight xl:text-4xl">
+              {t("brandHeadline")}
+            </h2>
+            <p className="mt-4 max-w-sm text-sm leading-relaxed text-primary-foreground/80">
+              {t("brandSubline")}
+            </p>
+          </div>
+
+          <div className="relative mt-12">
+            <p className="text-sm text-primary-foreground/80">{prompt}</p>
+            <Link
+              href={switchHref}
+              className="mt-3 inline-flex h-11 items-center justify-center rounded-full border border-primary-foreground/40 px-6 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary-foreground/10 focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-primary-foreground/30"
+            >
+              {switchLabel}
+            </Link>
+          </div>
+        </aside>
+      </div>
+    </main>
+  );
+}
