@@ -1,5 +1,6 @@
 import { getTranslations } from "next-intl/server";
 import { HelpCenter } from "@/components/Help/HelpCenter";
+import { ContactSection } from "@/components/Help/ContactSection";
 import { FAQ_TOPICS } from "@/lib/help/faq";
 
 export async function generateMetadata() {
@@ -50,7 +51,7 @@ export default async function HelpPage() {
         </div>
 
         <section id="contact" className="mt-16 scroll-mt-24">
-          {/* Contact and support section added in Step 2. */}
+          <ContactSection />
         </section>
       </div>
 

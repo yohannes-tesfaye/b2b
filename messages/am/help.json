@@ -74,6 +74,40 @@
       "safeScam": "ሌላውን ወገን ያረጋግጡ፣ የጽሑፍ ውሎችን ይስማሙ እና ከተስማሙ ቻናሎች ውጭ ክፍያ አይፈጽሙ።",
       "safeData": "መረጃን ለመጠበቅ ምክንያታዊ እርምጃዎችን እንወስዳለን። ዝርዝሮችን ለማወቅ የግላዊነት ፖሊሲውን ይመልከቱ።",
       "safeContact": "ከታች ያለውን የመገናኛ ቅጽ ይጠቀሙ፣ ወይም በኢሜይል ወይም በስልክ ያነጋግሩን።"
+    },
+    "contact": {
+      "title": "እርዳታ ይፈልጋሉ?",
+      "subtitle": "በኢሜይል ወይም በስልክ ያነጋግሩን፣ ወይም መልእክት ይላኩ እና በቅርቡ እንመልሳለን።",
+      "emailLabel": "ኢሜይል ይላኩ",
+      "phoneLabel": "ስልክ ይደውሉ",
+      "formTitle": "መልእክት ይላኩ",
+      "name": "ስም",
+      "namePlaceholder": "ስምዎ",
+      "email": "ኢሜይል",
+      "emailPlaceholder": "you@example.com",
+      "topic": "ርዕስ",
+      "message": "መልእክት",
+      "messagePlaceholder": "እንዴት ልንረዳዎ እንችላለን?",
+      "submit": "መልእክት ላክ",
+      "sending": "በመላክ ላይ...",
+      "success": "አመሰግናለን! መልእክትዎን ተቀብለናል እና በቅርቡ እንመልሳለን።",
+      "topics": {
+        "account": "መለያ",
+        "listing": "ማስታወቂያ",
+        "billing": "ክፍያ",
+        "safety": "ደህንነት",
+        "other": "ሌላ"
+      },
+      "errors": {
+        "nameRequired": "ስምዎን ያስገቡ።",
+        "emailRequired": "መልስ ለመስጠት ኢሜይልዎን ያስገቡ።",
+        "emailInvalid": "ትክክለኛ የኢሜይል አድራሻ ያስገቡ።",
+        "topicRequired": "ርዕስ ይምረጡ።",
+        "messageRequired": "እንዴት ልንረዳዎ እንደሚችል ይንገሩን።",
+        "messageTooShort": "ተጨማሪ ዝርዝር ያክሉ (ቢያንስ 20 ፊደሎች)።",
+        "messageTooLong": "መልእክትዎን ከ2000 ፊደሎች በታች ያድርጉ።",
+        "formError": "እባክዎ የተመለከቱትን መስኮች ያስተካክሉ።"
+      }
     }
   }
 }
