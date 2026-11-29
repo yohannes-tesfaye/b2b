@@ -1,7 +1,19 @@
 import { getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
 import { cn } from "cn";
-import { Globe2, ArrowLeft } from "lucide-react";
+import {
+  Globe2,
+  ArrowLeft,
+  ListChecks,
+  MessageSquare,
+  TrendingUp,
+  PlusCircle,
+  Search,
+  Bell,
+  ShieldCheck,
+  Package,
+  MapPin,
+} from "lucide-react";
 
 function BrandMark({ tone = "primary" }: { tone?: "primary" | "light" }) {
   return (
@@ -34,6 +46,24 @@ export default async function AuthSplitLayout({
   const prompt = isSignIn ? t("brandNewHere") : t("brandWelcomeBack");
   const switchLabel = isSignIn ? t("switchSignUp") : t("switchSignIn");
 
+  const benefits = isSignIn
+    ? [
+        { icon: ListChecks, text: t("signInBenefit1") },
+        { icon: MessageSquare, text: t("signInBenefit2") },
+        { icon: TrendingUp, text: t("signInBenefit3") },
+      ]
+    : [
+        { icon: PlusCircle, text: t("signUpBenefit1") },
+        { icon: Search, text: t("signUpBenefit2") },
+        { icon: Bell, text: t("signUpBenefit3") },
+      ];
+  const stats = [
+    { icon: ShieldCheck, text: t("statVerifiedSuppliers") },
+    { icon: Package, text: t("statListings") },
+    { icon: MapPin, text: t("statAcrossEthiopia") },
+  ];
+  const panelHeadline = t(isSignIn ? "signInPanelHeadline" : "signUpPanelHeadline");
+
   return (
     <main className="flex min-h-[calc(100vh-2.5rem)] items-center justify-center bg-background px-4 py-8 sm:px-6 sm:py-12">
       <div className="w-full max-w-5xl">
@@ -59,6 +89,18 @@ export default async function AuthSplitLayout({
               <BrandMark />
               <span className="font-heading text-lg font-semibold">{t("brandName")}</span>
             </Link>
+
+            <div className="mb-6 rounded-2xl bg-muted/60 p-4 lg:hidden">
+              <p className="mb-3 text-sm font-semibold text-foreground">{panelHeadline}</p>
+              <ul className="flex flex-col gap-2">
+                {benefits.map(({ icon: Icon, text }, index) => (
+                  <li key={index} className="flex items-center gap-2 text-sm text-muted-foreground">
+                    <Icon className="size-4 shrink-0 text-primary" aria-hidden="true" />
+                    {text}
+                  </li>
+                ))}
+              </ul>
+            </div>
 
             {children}
 
@@ -93,11 +135,31 @@ export default async function AuthSplitLayout({
               <span className="font-heading text-lg font-semibold">{t("brandName")}</span>
             </Link>
             <h2 className="mt-14 max-w-sm font-heading text-3xl font-semibold leading-tight xl:text-4xl">
-              {t("brandHeadline")}
+              {panelHeadline}
             </h2>
-            <p className="mt-4 max-w-sm text-sm leading-relaxed text-primary-foreground/80">
-              {t("brandSubline")}
-            </p>
+            <ul className="mt-6 space-y-4">
+              {benefits.map(({ icon: Icon, text }, index) => (
+                <li key={index} className="flex items-start gap-3">
+                  <span className="mt-0.5 inline-flex size-8 shrink-0 items-center justify-center rounded-lg bg-primary-foreground/15">
+                    <Icon className="size-4" aria-hidden="true" />
+                  </span>
+                  <span className="text-sm leading-relaxed text-primary-foreground/90">
+                    {text}
+                  </span>
+                </li>
+              ))}
+            </ul>
+            <div className="mt-8 flex flex-wrap gap-2">
+              {stats.map(({ icon: Icon, text }, index) => (
+                <span
+                  key={index}
+                  className="inline-flex items-center gap-1.5 rounded-full bg-primary-foreground/15 px-3 py-1.5 text-xs font-medium text-primary-foreground"
+                >
+                  <Icon className="size-3.5" aria-hidden="true" />
+                  {text}
+                </span>
+              ))}
+            </div>
           </div>
 
           <div className="relative mt-12">
