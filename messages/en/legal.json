@@ -58,6 +58,39 @@
     "title": "Privacy Policy",
     "metaTitle": "Privacy Policy",
     "metaDescription": "Temporary privacy information for {company}.",
-    "comingSoon": "Content coming soon."
+    "sections": {
+      "collect": {
+        "title": "What we collect",
+        "body": "We collect the details you give us when you create an account or complete your profile, such as your name, email address, business details, and contact information. We also collect content you post, messages you send through the platform, and basic technical data such as your IP address, device, and browser."
+      },
+      "why": {
+        "title": "Why we use it",
+        "body": "We use this information to run the marketplace, show your listings and profile, connect buyers and sellers, keep accounts secure, prevent abuse, send service messages, and improve the platform."
+      },
+      "visible": {
+        "title": "What other users can see",
+        "body": "Other users can see your public profile, the business details you choose to add, listings, and ratings or badges. Messages and account settings are not public. Do not post information you want to keep private."
+      },
+      "providers": {
+        "title": "Service providers",
+        "body": "We use service providers for hosting, database, email delivery, and similar operations. They may process data on our behalf. We do not sell personal data."
+      },
+      "retention": {
+        "title": "How long we keep data",
+        "body": "We keep data for as long as needed to provide the service, meet legal obligations, resolve disputes, and prevent abuse. We do not set a single retention period for all data."
+      },
+      "access": {
+        "title": "Access and deletion requests",
+        "body": "You can ask to access, correct, or delete your personal data by contacting {email}. We may need to verify your identity. Some data may be kept where the law requires it or for legitimate business records."
+      },
+      "security": {
+        "title": "Security",
+        "body": "We take reasonable technical and organisational steps to protect data, but no online service is completely secure. Keep your password private and tell us if you suspect unauthorised access."
+      },
+      "contact": {
+        "title": "Contact",
+        "body": "Privacy questions and requests can be sent to {email}."
+      }
+    }
   }
 }
