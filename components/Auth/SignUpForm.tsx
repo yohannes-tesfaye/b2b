@@ -167,24 +167,24 @@ function SignUpForm() {
       <OAuthButtons />
 
       <Field className="gap-2" data-invalid={Boolean(errors.terms)}>
-        <div className="flex items-start gap-3">
+        <label
+          htmlFor="terms"
+          className="flex cursor-pointer items-start gap-3 rounded-2xl bg-muted/60 p-4"
+        >
           <Checkbox
             id="terms"
             name="terms"
             value="on"
             aria-invalid={Boolean(errors.terms)}
-            className="mt-1"
+            className="mt-0.5 size-6 shrink-0"
           />
-          <FieldLabel
-            htmlFor="terms"
-            className="text-sm font-normal leading-relaxed"
-          >
+          <span className="text-base leading-relaxed text-foreground">
             {t("termsAgreementPrefix")}{" "}
             <Link
               href="/terms"
               target="_blank"
               rel="noopener noreferrer"
-              className="font-medium text-primary underline-offset-4 hover:underline"
+              className="font-medium text-amber-600 underline underline-offset-4"
             >
               {t("termsAndConditions")}
             </Link>{" "}
@@ -193,12 +193,12 @@ function SignUpForm() {
               href="/privacy"
               target="_blank"
               rel="noopener noreferrer"
-              className="font-medium text-primary underline-offset-4 hover:underline"
+              className="font-medium text-amber-600 underline underline-offset-4"
             >
               {t("privacyPolicy")}
             </Link>
-          </FieldLabel>
-        </div>
+          </span>
+        </label>
         {errors.terms ? (
           <p role="alert" className="flex items-center gap-1.5 rounded-lg bg-rose-50 px-3 py-2 text-sm text-rose-700 dark:bg-rose-950/30 dark:text-rose-300">
             <AlertCircle className="size-4 shrink-0" aria-hidden="true" />
