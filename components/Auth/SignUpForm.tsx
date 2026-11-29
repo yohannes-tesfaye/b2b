@@ -59,6 +59,9 @@ function SignUpForm() {
     >
       <LocaleField />
       <div className="space-y-1">
+        <p className="text-xs font-medium uppercase tracking-wide text-amber-600">
+          {t("signUpStepLabel")}
+        </p>
         <h1 className="font-heading text-2xl font-semibold tracking-tight sm:text-3xl">
           {t("createFreeAccount")}
         </h1>
@@ -78,7 +81,7 @@ function SignUpForm() {
             autoComplete="name"
             aria-invalid={Boolean(errors.name)}
             required
-            className="h-11 rounded-xl"
+            className="h-11 rounded-xl focus-visible:!border-amber-500 focus-visible:!ring-amber-500/50"
           />
           <FieldError errors={fieldError("name")} />
         </FieldContent>
@@ -97,7 +100,7 @@ function SignUpForm() {
             autoComplete="email"
             aria-invalid={Boolean(errors.email)}
             required
-            className="h-11 rounded-xl"
+            className="h-11 rounded-xl focus-visible:!border-amber-500 focus-visible:!ring-amber-500/50"
           />
           <FieldError errors={fieldError("email")} />
         </FieldContent>
@@ -116,7 +119,7 @@ function SignUpForm() {
             autoComplete="new-password"
             aria-invalid={Boolean(errors.password)}
             required
-            className="h-11 rounded-xl"
+            className="h-11 rounded-xl focus-visible:!border-amber-500 focus-visible:!ring-amber-500/50"
           />
           <FieldError errors={fieldError("password")} />
         </FieldContent>
@@ -164,8 +167,7 @@ function SignUpForm() {
       <Button
         type="submit"
         disabled={isPending}
-        className="h-11 w-full rounded-xl"
-      >
+        className="h-11 w-full rounded-xl bg-amber-600 text-white hover:bg-amber-700 focus-visible:ring-amber-500/50"      >
         {isPending ? (
           <>
             <Loader2 className="size-4 animate-spin" aria-hidden="true" />

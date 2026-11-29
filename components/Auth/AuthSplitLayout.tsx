@@ -45,7 +45,12 @@ export default async function AuthSplitLayout({
           {t("backToHome")}
         </Link>
 
-        <div className="grid overflow-hidden rounded-3xl bg-card shadow-xl ring-1 ring-border/60 lg:grid-cols-2">
+        <div
+          className={cn(
+            "grid overflow-hidden rounded-3xl bg-card shadow-xl ring-1 ring-border/60 lg:grid-cols-2",
+            !isSignIn && "lg:[&>*:first-child]:order-2"
+          )}
+        >
           <section className="p-6 sm:p-10 lg:p-12">
             <Link
               href="/"
@@ -68,7 +73,14 @@ export default async function AuthSplitLayout({
           </p>
         </section>
 
-        <aside className="relative hidden overflow-hidden bg-primary p-12 text-primary-foreground lg:flex lg:flex-col lg:justify-between">
+        <aside
+          className={cn(
+            "relative hidden overflow-hidden p-12 text-primary-foreground lg:flex lg:flex-col lg:justify-between",
+            isSignIn
+              ? "bg-gradient-to-br from-emerald-700 to-teal-800"
+              : "bg-gradient-to-br from-amber-500 to-orange-600"
+          )}
+        >
           <div aria-hidden className="pointer-events-none absolute inset-0">
             <div className="absolute -right-20 -top-24 size-72 rounded-full bg-primary-foreground/10 blur-3xl" />
             <div className="absolute -bottom-24 -left-20 size-80 rounded-full bg-black/20 blur-3xl" />
