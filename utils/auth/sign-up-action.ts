@@ -22,6 +22,7 @@ export async function signUp(
     name: String(formData.get("name") ?? ""),
     email: String(formData.get("email") ?? ""),
     password: String(formData.get("password") ?? ""),
+    terms: formData.get("terms") === "on",
   });
 
   if (!parsed.success) {
@@ -33,8 +34,13 @@ export async function signUp(
   }
 
   try {
+    const signUpData = {
+      name: parsed.data.name,
+      email: parsed.data.email,
+      password: parsed.data.password,
+    };
     await auth.api.signUpEmail({
-      body: parsed.data,
+      body: signUpData,
       headers: await headers(),
     });
 

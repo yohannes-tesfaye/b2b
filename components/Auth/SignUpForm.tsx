@@ -7,6 +7,7 @@ import { Link } from "@/i18n/navigation";
 import { Button } from "../ui/button";
 import { Field, FieldLabel, FieldContent, FieldError, FieldSeparator } from "../ui/field";
 import { Input } from "../ui/input";
+import { Checkbox } from "../ui/checkbox";
 import OAuthButtons from "./OAuthButtons";
 import LocaleField from "../i18n/LocaleField";
 import { signUp } from "@/utils/auth/sign-up-action";
@@ -36,6 +37,7 @@ function SignUpForm() {
       name: String(data.get("name") ?? ""),
       email: String(data.get("email") ?? ""),
       password: String(data.get("password") ?? ""),
+      terms: data.get("terms") === "on",
     });
 
     if (!parsed.success) {
@@ -103,6 +105,41 @@ function SignUpForm() {
       </Field>
       <FieldSeparator>{t("orContinueWith")}</FieldSeparator>
       <OAuthButtons />
+      <Field className="gap-2" data-invalid={Boolean(errors.terms)}>
+        <div className="flex items-start gap-2">
+          <Checkbox
+            id="terms"
+            name="terms"
+            value="on"
+            aria-invalid={Boolean(errors.terms)}
+            className="mt-0.5"
+          />
+          <FieldLabel
+            htmlFor="terms"
+            className="text-sm font-normal leading-relaxed"
+          >
+            {t("termsAgreementPrefix")}{" "}
+            <Link
+              href="/terms"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="font-medium text-primary hover:underline"
+            >
+              {t("termsAndConditions")}
+            </Link>{" "}
+            {t("termsAnd")}{" "}
+            <Link
+              href="/privacy"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="font-medium text-primary hover:underline"
+            >
+              {t("privacyPolicy")}
+            </Link>
+          </FieldLabel>
+        </div>
+        <FieldError errors={fieldError("terms")} />
+      </Field>
       <Button type="submit" className="w-full">{t("signUp")}</Button>
       <p className="text-center text-sm text-muted-foreground">
         {t("haveAccount")}

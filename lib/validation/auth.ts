@@ -21,6 +21,7 @@ export const signUpSchema = z.object({
   name: nameField,
   email: emailField,
   password: passwordField,
+  terms: z.literal(true, { message: "validation.termsRequired" }),
 });
 
 export const logInSchema = z.object({
