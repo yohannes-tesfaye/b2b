@@ -2,6 +2,7 @@
 
 import { headers } from "next/headers";
 import { auth } from "@/lib/auth";
+import { prisma } from "@/lib/prisma";
 import { getActionI18n } from "@/utils/i18n/action";
 import { resolveAuthErrorMessage } from "@/utils/auth/errors";
 import {
@@ -39,10 +40,25 @@ export async function signUp(
       email: parsed.data.email,
       password: parsed.data.password,
     };
-    await auth.api.signUpEmail({
+    const created = await auth.api.signUpEmail({
       body: signUpData,
       headers: await headers(),
     });
+
+    try {
+      if (created?.user?.id) {
+        await prisma.user.update({
+          where: { id: created.user.id },
+          data: {
+            termsAcceptedAt: new Date(),
+            termsVersion: "2026-11",
+          },
+        });
+      }
+    } catch (error) {
+      // The account already exists; consent bookkeeping must not block sign-up.
+      console.error("[signUp] failed to record terms acceptance", error);
+    }
 
     return {
       status: "success",

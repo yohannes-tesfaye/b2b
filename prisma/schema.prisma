@@ -31,6 +31,8 @@ model User {
   companySize          String?
   bio                  String?
   verified             Boolean                @default(false)
+  termsAcceptedAt      DateTime?
+  termsVersion         String?
   sessions             Session[]
   accounts             Account[]
   listings             Listing[]
