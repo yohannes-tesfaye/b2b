@@ -11,7 +11,48 @@
     "title": "Terms and Conditions",
     "metaTitle": "Terms and Conditions",
     "metaDescription": "Temporary terms for using {company}.",
-    "comingSoon": "Content coming soon."
+    "sections": {
+      "platform": {
+        "title": "About the platform",
+        "body": "{company} operates a B2B marketplace where businesses can publish Available and Wanted listings. We provide the platform only. We are not a party to any deal, and we do not buy, sell, inspect, ship, or guarantee any goods or services."
+      },
+      "accounts": {
+        "title": "Accounts",
+        "body": "You must provide accurate information and keep your login details secure. You are responsible for activity under your account. Accounts are for business use and must not be shared in a way that misleads other users."
+      },
+      "listings": {
+        "title": "Listings",
+        "body": "You are responsible for the content of your listings, including prices, quantities, availability, and legal compliance. We may review, edit, pause, or remove listings that appear inaccurate, misleading, unlawful, or harmful, but we are not obliged to monitor every listing."
+      },
+      "prohibited": {
+        "title": "Prohibited use",
+        "body": "Do not use {company} to offer illegal, stolen, counterfeit, unsafe, or restricted goods; to misrepresent your business; to spam or harass other users; to scrape or disrupt the service; or to break any applicable law."
+      },
+      "deals": {
+        "title": "Deals and payments",
+        "body": "Deals, negotiations, payments, delivery, and quality are arranged directly between users. We do not process or hold payments and do not guarantee that a user will complete a deal. Check the other party and agree clear written terms before paying."
+      },
+      "verification": {
+        "title": "Verification and tiers",
+        "body": "Verification badges, seller tiers, and profile labels reflect the information and checks available to us at a point in time. They are not a guarantee of quality, honesty, solvency, or delivery. Always do your own checks."
+      },
+      "liability": {
+        "title": "Limitation of liability",
+        "body": "The platform is provided \"as is\" and \"as available\". To the extent allowed by law, {company} is not liable for indirect or consequential loss, lost profits, or losses arising from deals between users. Nothing in these terms limits liability that cannot legally be limited."
+      },
+      "suspension": {
+        "title": "Suspension",
+        "body": "We may suspend or close an account, or remove content, if we believe these terms or applicable law have been broken, or to protect users and the platform. Where practical, we will explain the reason."
+      },
+      "changes": {
+        "title": "Changes to these terms",
+        "body": "We may update these terms as the platform develops. The updated version will be posted on this page with a new date. Continued use after an update means you accept the revised terms."
+      },
+      "contact": {
+        "title": "Contact",
+        "body": "Questions about these terms can be sent to {email}."
+      }
+    }
   },
   "privacy": {
     "title": "Privacy Policy",
