@@ -6,7 +6,7 @@ import { toast } from "sonner";
 import { Link } from "@/i18n/navigation";
 import { Loader2, Eye, EyeOff, AlertCircle } from "lucide-react";
 import { Button } from "../ui/button";
-import { Field, FieldLabel, FieldContent, FieldError, FieldSeparator } from "../ui/field";
+import { Field, FieldLabel, FieldContent, FieldSeparator } from "../ui/field";
 import { Input } from "../ui/input";
 import { Checkbox } from "../ui/checkbox";
 import OAuthButtons from "./OAuthButtons";
@@ -30,8 +30,6 @@ function SignUpForm() {
   useActionFeedback(state);
 
   const errors = { ...state.fieldErrors, ...clientErrors };
-  const fieldError = (name: string) =>
-    errors[name] ? [{ message: errors[name] }] : undefined;
 
   const handleSubmit = (event: React.FormEvent<HTMLFormElement>) => {
     const data = new FormData(event.currentTarget);
@@ -201,7 +199,12 @@ function SignUpForm() {
             </Link>
           </FieldLabel>
         </div>
-        <FieldError errors={fieldError("terms")} />
+        {errors.terms ? (
+          <p role="alert" className="flex items-center gap-1.5 rounded-lg bg-rose-50 px-3 py-2 text-sm text-rose-700 dark:bg-rose-950/30 dark:text-rose-300">
+            <AlertCircle className="size-4 shrink-0" aria-hidden="true" />
+            {errors.terms}
+          </p>
+        ) : null}
       </Field>
 
       <Button

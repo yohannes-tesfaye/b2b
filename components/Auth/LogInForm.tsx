@@ -6,7 +6,7 @@ import { toast } from "sonner";
 import { Link } from "@/i18n/navigation";
 import { Loader2, Eye, EyeOff, AlertCircle } from "lucide-react";
 import { Button } from "../ui/button";
-import { Field, FieldLabel, FieldContent, FieldError, FieldSeparator } from "../ui/field";
+import { Field, FieldLabel, FieldContent, FieldSeparator } from "../ui/field";
 import { Input } from "../ui/input";
 import OAuthButtons from "./OAuthButtons";
 import LocaleField from "../i18n/LocaleField";
@@ -29,8 +29,6 @@ function LogInForm({ next }: { next?: string }) {
   useActionFeedback(state);
 
   const errors = { ...state.fieldErrors, ...clientErrors };
-  const fieldError = (name: string) =>
-    errors[name] ? [{ message: errors[name] }] : undefined;
 
   const handleSubmit = (event: React.FormEvent<HTMLFormElement>) => {
     const data = new FormData(event.currentTarget);
