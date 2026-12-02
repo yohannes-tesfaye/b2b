@@ -4,6 +4,7 @@
       "verified": "ተረጋግጧል",
       "companySize": "{size} ሰራተኞች",
       "memberSince": "ከ{date} ጀምሮ አባል",
+      "reviewCount": "{count, plural, =1 {1 ግምገማ} other {# ግምገማዎች}}",
       "listings": "ማስታወቂያዎች",
       "active": "ንቁ",
       "editProfile": "መገለጫ አስተካክል",

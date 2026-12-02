@@ -3,7 +3,11 @@ import { prisma } from "@/lib/prisma";
 import { getCurrentUser } from "@/lib/current-user";
 import { PublicProfileHeader } from "@/components/profile/PublicProfileHeader";
 import { ListingGrid } from "@/components/profile/ListingGrid";
+import { MerchantRating } from "@/components/profile/MerchantRating";
+import { ReviewList, type ReviewItem } from "@/components/profile/ReviewList";
 import { effectiveStatus } from "@/lib/listings";
+import { getFollowState } from "@/utils/social/actions";
+import { getMerchantRating } from "@/utils/reviews/actions";
 
 export default async function PublicProfilePage({
   params,
@@ -35,6 +39,32 @@ export default async function PublicProfilePage({
   });
 
   if (!user) notFound();
+
+  // Social layer: rating summary, written reviews and the viewer's follow state.
+  const [ratingSummary, reviews, followState] = await Promise.all([
+    getMerchantRating(userId),
+    prisma.merchantReview
+      .findMany({
+        where: { merchantId: userId, comment: { not: "" } },
+        orderBy: { createdAt: "desc" },
+        take: 6,
+        select: {
+          id: true,
+          rating: true,
+          comment: true,
+          createdAt: true,
+          author: {
+            select: { name: true, companyName: true, image: true },
+          },
+        },
+      })
+      .catch(() => []),
+    getFollowState(userId).catch(() => ({
+      isFollowing: false,
+      followerCount: 0,
+      isSignedIn: Boolean(currentUser),
+    })),
+  ]);
 
   // Fetch listings based on viewer role
   const listings = await prisma.listing.findMany({
@@ -82,28 +112,45 @@ export default async function PublicProfilePage({
         isOwner={isOwner}
         activeCount={activeCount}
         totalCount={totalCount}
+        rating={{ average: ratingSummary.average, count: ratingSummary.count }}
+        follow={followState}
       />
 
-      <div className="mt-6">
-        <ListingGrid
-          listings={activeListings}
-          isOwner={isOwner}
-          showFilters
-          sellerVerified={user.verified}
-          sellerId={user.id}
-        />
-      </div>
-
-      {isOwner && privateListings.length > 0 ? (
-        <div className="mt-8">
+      <div className="mt-6 grid gap-6 lg:grid-cols-[minmax(0,1fr)_20rem] lg:items-start">
+        <div className="order-2 lg:order-1">
           <ListingGrid
-            listings={privateListings}
-            isPrivate
+            listings={activeListings}
             isOwner={isOwner}
-            showFilters={false}
+            showFilters
+            sellerVerified={user.verified}
+            sellerId={user.id}
           />
+
+          {isOwner && privateListings.length > 0 ? (
+            <div className="mt-8">
+              <ListingGrid
+                listings={privateListings}
+                isPrivate
+                isOwner={isOwner}
+                showFilters={false}
+              />
+            </div>
+          ) : null}
         </div>
-      ) : null}
+
+        <aside className="order-1 flex flex-col gap-4 lg:order-2 lg:sticky lg:top-24">
+          <MerchantRating
+            merchantId={user.id}
+            summary={ratingSummary}
+            isOwner={isOwner}
+            isSignedIn={Boolean(currentUser)}
+          />
+          <ReviewList
+            reviews={reviews as ReviewItem[]}
+            average={ratingSummary.average}
+          />
+        </aside>
+      </div>
     </div>
   );
 }

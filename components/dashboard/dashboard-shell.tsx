@@ -23,6 +23,7 @@ import {
   Building2,
   ClipboardCheck,
   ClipboardList,
+  FileText,
   Heart,
   Inbox,
   LayoutDashboard,
@@ -47,7 +48,11 @@ type SidebarItem = {
   exact?: boolean;
 };
 
-function renderGroup(label: string, items: SidebarItem[]) {
+function renderGroup(
+  label: string,
+  items: SidebarItem[],
+  pathname = ""
+) {
   return (
     <SidebarGroup key={label}>
       <SidebarGroupLabel className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
@@ -55,21 +60,29 @@ function renderGroup(label: string, items: SidebarItem[]) {
       </SidebarGroupLabel>
       <SidebarGroupContent>
         <SidebarMenu>
-          {items.map((item) => (
-            <SidebarMenuItem key={item.title}>
-              <Link href={item.url}>
-                <SidebarMenuButton>
-                  <item.icon />
-                  <span>{item.title}</span>
-                </SidebarMenuButton>
-              </Link>
-              {item.badge ? (
-                <SidebarMenuBadge className="rounded-full bg-primary px-1.5 text-[10px] text-primary-foreground">
-                  {item.badge > 99 ? "99+" : item.badge}
-                </SidebarMenuBadge>
-              ) : null}
-            </SidebarMenuItem>
-          ))}
+          {items.map((item) => {
+            const active = item.exact
+              ? pathname === item.url
+              : pathname === item.url ||
+                (pathname.startsWith(`${item.url}/`) &&
+                  !item.url.includes("#"));
+
+            return (
+              <SidebarMenuItem key={item.title}>
+                <Link href={item.url}>
+                  <SidebarMenuButton isActive={active} tooltip={item.title}>
+                    <item.icon />
+                    <span>{item.title}</span>
+                  </SidebarMenuButton>
+                </Link>
+                {item.badge ? (
+                  <SidebarMenuBadge className="rounded-full bg-primary px-1.5 text-[10px] text-primary-foreground">
+                    {item.badge > 99 ? "99+" : item.badge}
+                  </SidebarMenuBadge>
+                ) : null}
+              </SidebarMenuItem>
+            );
+          })}
         </SidebarMenu>
       </SidebarGroupContent>
     </SidebarGroup>
@@ -80,10 +93,12 @@ export function DashboardShell({
   children,
   user,
   pendingListings = 0,
+  draftPosts = 0,
   unreadCount = 0,
 }: {
   children: React.ReactNode;
   pendingListings?: number;
+  draftPosts?: number;
   unreadCount?: number;
   user: {
     name: string;
@@ -157,6 +172,12 @@ export function DashboardShell({
       url: "/admin/listings#listing-approval",
       icon: ClipboardCheck,
     },
+    {
+      title: "Blog",
+      url: "/admin/blog",
+      icon: FileText,
+      badge: draftPosts,
+    },
     // Taxonomy admin is parked for now — see
     // app/[locale]/(main)/(dashboard)/admin/categories/page.disabled.tsx
     // { title: "Taxonomy", url: "/admin/categories", icon: Tags },
@@ -185,8 +206,8 @@ export function DashboardShell({
         </SidebarHeader>
         <SidebarContent>
           {inAdmin
-            ? renderGroup("MODERATION", adminItems)
-            : renderGroup("WORKSPACE", userItems)}
+            ? renderGroup("MODERATION", adminItems, pathname)
+            : renderGroup("WORKSPACE", userItems, pathname)}
         </SidebarContent>
         <SidebarFooter>
           <SidebarUserFooter user={user} />

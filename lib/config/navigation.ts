@@ -1,7 +1,10 @@
 import {
+  BookOpen,
   Factory,
   Home,
+  Info,
   LayoutGrid,
+  Mail,
   Package,
   Route,
   ShoppingBasket,
@@ -67,6 +70,7 @@ export const PRODUCT_NAV_ITEMS: NavLinkItem[] = [
 export const HEADER_NAV: HeaderNavEntry[] = [
   { labelKey: "nav.products", items: PRODUCT_NAV_ITEMS },
   { labelKey: "nav.suppliers", href: "/#regions", icon: Factory },
+  { labelKey: "nav.blog", href: "/blog", icon: BookOpen },
   { labelKey: "nav.howItWorks", href: "/#how-it-works", icon: Route },
 ];
 
@@ -74,4 +78,7 @@ export const MOBILE_NAV_LINKS: NavLinkItem[] = [
   { labelKey: "nav.home", href: "/", icon: Home },
   { labelKey: "nav.allProducts", href: "/products", icon: LayoutGrid },
   ...PRODUCT_NAV_ITEMS,
+  { labelKey: "nav.blog", href: "/blog", icon: BookOpen },
+  { labelKey: "nav.about", href: "/about", icon: Info },
+  { labelKey: "nav.contact", href: "/contact", icon: Mail },
 ];

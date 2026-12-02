@@ -18,6 +18,8 @@ import { toast } from "sonner";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
+import { RatingStars } from "@/components/shared/RatingStars";
+import { FollowButton } from "@/components/profile/FollowButton";
 import { initialsFrom } from "@/lib/profile";
 import { countryName } from "@/lib/countries";
 import { startChatWithSeller } from "@/utils/inquiries/actions";
@@ -42,6 +44,13 @@ interface PublicProfileHeaderProps {
   isOwner: boolean;
   activeCount: number;
   totalCount: number;
+  /** Social + trust data, all optional so the header degrades gracefully. */
+  rating?: { average: number; count: number };
+  follow?: {
+    isFollowing: boolean;
+    followerCount: number;
+    isSignedIn: boolean;
+  };
 }
 
 export function PublicProfileHeader({
@@ -49,6 +58,8 @@ export function PublicProfileHeader({
   isOwner,
   activeCount,
   totalCount,
+  rating,
+  follow,
 }: PublicProfileHeaderProps) {
   const [isStartingChat, startChatTransition] = useTransition();
   const router = useRouter();
@@ -153,6 +164,16 @@ export function PublicProfileHeader({
             </p>
           ) : null}
 
+          {rating && rating.count > 0 ? (
+            <p className="mt-1 flex items-center gap-1.5 text-xs text-muted-foreground">
+              <RatingStars value={rating.average} size="xs" />
+              <span className="font-semibold text-foreground">
+                {rating.average.toFixed(1)}
+              </span>
+              <span>{t("header.reviewCount", { count: rating.count })}</span>
+            </p>
+          ) : null}
+
           {roles.length ? (
             <div className="mt-1.5 flex flex-wrap gap-1">
               {roles.map((role) => (
@@ -225,30 +246,44 @@ export function PublicProfileHeader({
       </div>
 
       {/* Action buttons */}
-      <div className="flex gap-2">
+      <div className="flex flex-wrap gap-2">
         {isOwner ? (
           <Button
-            className="flex-1"
+            className="min-w-0 flex-1"
             render={<Link href="/dashboard/profile" />}
             nativeButton={false}
           >
             {t("header.editProfile")}
           </Button>
         ) : (
-          <Button
-            className="flex-1"
-            onClick={handleMessage}
-            disabled={isStartingChat}
-          >
-            <MessageCircle className="h-4 w-4" />
-            {isStartingChat ? t("header.openingChat") : t("header.message")}
-          </Button>
+          <>
+            <Button
+              className="min-w-0 flex-1"
+              onClick={handleMessage}
+              disabled={isStartingChat}
+            >
+              <MessageCircle className="h-4 w-4" />
+              {isStartingChat ? t("header.openingChat") : t("header.message")}
+            </Button>
+            {follow ? (
+              <FollowButton
+                merchantId={user.id}
+                merchantName={user.companyName || user.name || ""}
+                initialFollowing={follow.isFollowing}
+                initialFollowerCount={follow.followerCount}
+                isOwner={isOwner}
+                isSignedIn={follow.isSignedIn}
+                className="shrink-0"
+              />
+            ) : null}
+          </>
         )}
         <Button
           variant="outline"
           size="icon"
           onClick={handleShare}
           aria-label={t("header.share")}
+          className="shrink-0"
         >
           <Share2 className="h-4 w-4" />
         </Button>
