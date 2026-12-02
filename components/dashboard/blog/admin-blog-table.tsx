@@ -260,7 +260,7 @@ export function AdminBlogTable({
                     <StatusBadge post={post} />
                   </TableCell>
                   <TableCell className="text-sm capitalize">
-                    {post.category}
+                    {post.categories.join(", ")}
                   </TableCell>
                   <TableCell className="max-w-36 truncate text-sm">
                     {post.authorName}
@@ -323,7 +323,7 @@ export function AdminBlogTable({
                       <div className="mt-1 flex items-center gap-1.5">
                         <StatusBadge post={post} />
                         <span className="truncate text-xs text-muted-foreground capitalize">
-                          · {post.category}
+                          · {post.categories.join(", ")}
                         </span>
                       </div>
                       <span className="mt-1 block truncate text-xs text-muted-foreground">

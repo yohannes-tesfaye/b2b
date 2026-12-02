@@ -36,7 +36,7 @@ async function main() {
       title: post.title,
       excerpt: post.excerpt,
       body: post.body,
-      category: post.category,
+      categories: post.categories,
       authorName: post.authorName,
       tags: post.tags,
       featured: post.featured ?? false,

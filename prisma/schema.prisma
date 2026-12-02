@@ -432,7 +432,7 @@ model BlogPost {
   excerpt     String    @default("")
   body        String
   coverImage  String?
-  category    String    @default("trade")
+  categories  String[]  @default([])
   authorName  String    @default("Ethio Trade")
   authorId    String?
   author      User?     @relation(fields: [authorId], references: [id], onDelete: SetNull)
@@ -444,6 +444,7 @@ model BlogPost {
   updatedAt   DateTime  @updatedAt
 
   @@index([published, publishedAt])
+  @@index([categories], type: Gin)
   @@map("blog_post")
 }
 

@@ -22,7 +22,7 @@ export type AdminBlogPostRow = {
   title: string;
   excerpt: string;
   coverImage: string | null;
-  category: string;
+  categories: string[];
   authorName: string;
   tags: string[];
   featured: boolean;
@@ -71,7 +71,9 @@ function buildWhere(
 
   if (filters.status === "published") where.published = true;
   if (filters.status === "draft") where.published = false;
-  if (filters.category !== "all") where.category = filters.category;
+  if (filters.category !== "all") {
+    where.categories = { has: filters.category };
+  }
 
   if (filters.q) {
     where.OR = [
@@ -120,7 +122,7 @@ export async function getAdminBlogPosts({
         excerpt: true,
         body: true,
         coverImage: true,
-        category: true,
+        categories: true,
         authorName: true,
         tags: true,
         featured: true,
@@ -142,7 +144,7 @@ export async function getAdminBlogPosts({
         title: row.title,
         excerpt: row.excerpt,
         coverImage: row.coverImage,
-        category: row.category,
+        categories: row.categories,
         authorName: row.authorName,
         tags: row.tags,
         featured: row.featured,
@@ -173,11 +175,30 @@ export async function getAdminBlogCounts() {
 export async function getAdminBlogCategories() {
   try {
     const rows = await prisma.blogPost.findMany({
-      distinct: ["category"],
-      select: { category: true },
-      orderBy: { category: "asc" },
+      select: { categories: true },
     });
-    return rows.map((row) => row.category).filter(Boolean);
+    return Array.from(new Set(rows.flatMap((row) => row.categories)))
+      .filter(Boolean)
+      .sort();
+  } catch {
+    return [];
+  }
+}
+
+/** Tags already used on any post, most used first, for the editor suggestions. */
+export async function getAdminBlogTags(limit = 60) {
+  try {
+    const rows = await prisma.blogPost.findMany({ select: { tags: true } });
+    const counts = new Map<string, number>();
+    for (const row of rows) {
+      for (const tag of row.tags) {
+        counts.set(tag, (counts.get(tag) ?? 0) + 1);
+      }
+    }
+    return Array.from(counts.entries())
+      .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
+      .slice(0, limit)
+      .map(([tag]) => tag);
   } catch {
     return [];
   }
@@ -190,7 +211,7 @@ export type AdminBlogPostDetail = {
   excerpt: string;
   body: string;
   coverImage: string | null;
-  category: string;
+  categories: string[];
   authorName: string;
   tags: string[];
   featured: boolean;
@@ -213,7 +234,7 @@ export async function getAdminBlogPost(
     excerpt: row.excerpt,
     body: row.body,
     coverImage: row.coverImage,
-    category: row.category,
+    categories: row.categories,
     authorName: row.authorName,
     tags: row.tags,
     featured: row.featured,

@@ -1,5 +1,4 @@
 import { z } from "zod";
-import { BLOG_CATEGORIES } from "@/lib/config/blog-posts";
 
 /**
  * Blog post input shared by the editor form and the server actions.
@@ -34,12 +33,11 @@ export const blogPostSchema = z.object({
   excerpt: z.string().trim().max(400, "Keep the excerpt under 400 characters."),
   body: z.string().trim().min(1, "The post body cannot be empty.").max(200_000),
   coverImage,
-  category: z
-    .string()
-    .trim()
-    .min(1, "Pick a category.")
-    .max(40)
-    .default(BLOG_CATEGORIES[0]),
+  categories: z
+    .array(z.string().trim().min(1).max(40))
+    .min(1, "Pick at least one category.")
+    .max(6, "Use up to 6 categories.")
+    .default([]),
   authorName: z.string().trim().min(1, "Add an author name.").max(80),
   tags: z
     .array(z.string().trim().min(1).max(30))

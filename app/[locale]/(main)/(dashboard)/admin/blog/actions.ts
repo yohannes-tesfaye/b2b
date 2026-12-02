@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { requireAdminUser } from "@/lib/admin-guard";
 import { prisma } from "@/lib/prisma";
 import { blogPostSchema, type BlogPostInput } from "@/lib/validation/blog";
+import { slugify } from "@/lib/blog-slug";
 import { deleteUnusedBlogImages } from "@/utils/blog/image-actions";
 
 /**
@@ -99,7 +100,7 @@ export async function saveBlogPost(
       excerpt: data.excerpt,
       body: data.body,
       coverImage: data.coverImage || null,
-      category: data.category,
+      categories: data.categories,
       authorName: data.authorName,
       tags: data.tags,
       featured: data.featured,
@@ -219,7 +220,7 @@ export async function duplicateBlogPost(
         excerpt: post.excerpt,
         body: post.body,
         coverImage: post.coverImage,
-        category: post.category,
+        categories: post.categories,
         authorName: post.authorName,
         authorId: admin.id,
         tags: post.tags,
@@ -235,5 +236,54 @@ export async function duplicateBlogPost(
   } catch (error) {
     console.error("[admin-blog] duplicate failed", error);
     return { status: "error", message: "Could not duplicate the post." };
+  }
+}
+
+export type SlugSuggestionsResult =
+  | { status: "success"; slugs: string[] }
+  | { status: "error"; message: string };
+
+/**
+ * Three slugs that are free right now, derived from the title. The editor
+ * calls this as the admin types so a collision is obvious before saving
+ * (the save itself still appends a suffix as a last resort).
+ */
+export async function suggestBlogSlugs(input: {
+  title: string;
+  id?: string;
+}): Promise<SlugSuggestionsResult> {
+  try {
+    await requireAdminUser();
+  } catch {
+    return { status: "error", message: "Not allowed." };
+  }
+
+  const title = String(input?.title ?? "").trim();
+  if (title.length < 4) return { status: "success", slugs: [] };
+
+  // Leave room for a `-2` suffix inside the 80-character slug limit.
+  const base = slugify(title).slice(0, 77);
+  if (!base) return { status: "success", slugs: [] };
+
+  try {
+    const rows = await prisma.blogPost.findMany({
+      where: {
+        slug: { startsWith: base },
+        ...(input.id ? { NOT: { id: input.id } } : {}),
+      },
+      select: { slug: true },
+    });
+    const taken = new Set(rows.map((row) => row.slug));
+
+    const slugs: string[] = [];
+    for (let n = 1; slugs.length < 3 && n < 200; n += 1) {
+      const candidate = n === 1 ? base : `${base}-${n}`;
+      if (!taken.has(candidate)) slugs.push(candidate);
+    }
+
+    return { status: "success", slugs };
+  } catch (error) {
+    console.error("[admin-blog] slug suggestion failed", error);
+    return { status: "error", message: "Could not check slugs." };
   }
 }

@@ -49,7 +49,7 @@ export const getBlogPosts = cache(async (): Promise<BlogPost[]> => {
         excerpt: true,
         body: true,
         coverImage: true,
-        category: true,
+        categories: true,
         authorName: true,
         tags: true,
         featured: true,
@@ -65,7 +65,7 @@ export const getBlogPosts = cache(async (): Promise<BlogPost[]> => {
           excerpt: row.excerpt,
           body: row.body,
           coverImage: row.coverImage,
-          category: row.category,
+          categories: row.categories,
           authorName: row.authorName,
           tags: row.tags,
           featured: row.featured,
@@ -89,13 +89,17 @@ export const getBlogPost = cache(async (slug: string) => {
 });
 
 /** Posts in the same category, most recent first, excluding `slug`. */
-export const getRelatedPosts = cache(async (slug: string, category: string) => {
-  const posts = await getBlogPosts();
-  const sameCategory = posts.filter(
-    (post) => post.slug !== slug && post.category === category
-  );
-  const others = posts.filter(
-    (post) => post.slug !== slug && post.category !== category
-  );
-  return [...sameCategory, ...others].slice(0, 3);
-});
+export const getRelatedPosts = cache(
+  async (slug: string, categories: string[]) => {
+    const posts = await getBlogPosts();
+    const sharesCategory = (post: BlogPost) =>
+      post.categories.some((category) => categories.includes(category));
+    const sameCategory = posts.filter(
+      (post) => post.slug !== slug && sharesCategory(post)
+    );
+    const others = posts.filter(
+      (post) => post.slug !== slug && !sharesCategory(post)
+    );
+    return [...sameCategory, ...others].slice(0, 3);
+  }
+);

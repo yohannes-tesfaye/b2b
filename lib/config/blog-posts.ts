@@ -14,7 +14,7 @@ export type BlogPostSeed = {
   slug: string;
   title: string;
   excerpt: string;
-  category: string;
+  categories: string[];
   authorName: string;
   tags: string[];
   featured?: boolean;
@@ -35,7 +35,7 @@ export const BLOG_POSTS: BlogPostSeed[] = [
     title: "How to source from Ethiopian manufacturers without a middleman",
     excerpt:
       "A practical first-contact checklist: what to ask for, which documents to expect, and how to compare quotes across factories.",
-    category: "sourcing",
+    categories: ["sourcing"],
     authorName: "Ethio Trade",
     tags: ["sourcing", "suppliers", "negotiation"],
     featured: true,
@@ -69,7 +69,7 @@ Order a sample batch, inspect it, then scale. Repeat business beats a perfect fi
     title: "Incoterms explained for Ethiopian importers and exporters",
     excerpt:
       "FOB, CIF, EXW and DAP decide who pays for freight, insurance and risk. Here is the short version you can use in a quote.",
-    category: "logistics",
+    categories: ["logistics"],
     authorName: "Ethio Trade",
     tags: ["incoterms", "shipping", "djibouti"],
     publishedAt: "2026-01-06",
@@ -93,7 +93,7 @@ Ask for an FOB price even when you buy CIF — the difference tells you whether 
     title: "Coffee export documentation: the 2026 checklist",
     excerpt:
       "Export licence, quality certificate, ICO marks and bank paperwork — the documents that hold up an Ethiopian coffee shipment.",
-    category: "compliance",
+    categories: ["compliance"],
     authorName: "Ethio Trade",
     tags: ["coffee", "export", "documents"],
     publishedAt: "2025-12-18",
@@ -121,7 +121,7 @@ Confirm the letter of credit terms against the documents you can actually produc
     title: "What buyers are asking for in 2026",
     excerpt:
       "Sourcing trends from the listings and inquiries on Ethio Trade: smaller first orders, faster response times and stronger document requirements.",
-    category: "market",
+    categories: ["market"],
     authorName: "Ethio Trade",
     tags: ["market", "trends", "buyers"],
     publishedAt: "2025-12-02",

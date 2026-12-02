@@ -3,7 +3,6 @@
 import {
   useCallback,
   useEffect,
-  useMemo,
   useRef,
   useState,
   useTransition,
@@ -31,7 +30,7 @@ import {
   PenLine,
   Quote,
   Save,
-  Star,
+  Sparkles,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -42,11 +41,13 @@ import { cn } from "cn";
 import { Markdown } from "@/components/blog/Markdown";
 import { BlogCoverInput } from "@/components/dashboard/blog/blog-cover-input";
 import { BlogImageDialog } from "@/components/dashboard/blog/blog-image-dialog";
+import { CategoryMultiSelect } from "@/components/dashboard/blog/category-multi-select";
+import { TagInput } from "@/components/dashboard/blog/tag-input";
 import { isValidSlug, slugify } from "@/lib/blog-slug";
 import { markdownStats } from "@/lib/markdown";
 import { uploadBlogImage } from "@/utils/blog/image-actions";
 import { prepareImage } from "@/utils/blog/prepare-image";
-import { saveBlogPost } from "@/app/[locale]/(main)/(dashboard)/admin/blog/actions";
+import { saveBlogPost, suggestBlogSlugs } from "@/app/[locale]/(main)/(dashboard)/admin/blog/actions";
 
 export type BlogEditorInitial = {
   id?: string;
@@ -55,7 +56,7 @@ export type BlogEditorInitial = {
   excerpt: string;
   body: string;
   coverImage: string;
-  category: string;
+  categories: string[];
   authorName: string;
   tags: string[];
   featured: boolean;
@@ -83,9 +84,11 @@ type View = "write" | "split" | "preview";
 export function BlogEditor({
   initial,
   categories,
+  tagSuggestions,
 }: {
   initial: BlogEditorInitial;
   categories: string[];
+  tagSuggestions: string[];
 }) {
   const router = useRouter();
   const textareaRef = useRef<HTMLTextAreaElement>(null);
@@ -97,9 +100,11 @@ export function BlogEditor({
   const [excerpt, setExcerpt] = useState(initial.excerpt);
   const [body, setBody] = useState(initial.body);
   const [coverImage, setCoverImage] = useState(initial.coverImage);
-  const [category, setCategory] = useState(initial.category);
+  const [selectedCategories, setSelectedCategories] = useState<string[]>(
+    initial.categories
+  );
   const [authorName, setAuthorName] = useState(initial.authorName);
-  const [tagsInput, setTagsInput] = useState(initial.tags.join(", "));
+  const [tags, setTags] = useState<string[]>(initial.tags);
   const [featured, setFeatured] = useState(initial.featured);
   const [published, setPublished] = useState(initial.published);
   const [publishedAt, setPublishedAt] = useState(initial.publishedAt);
@@ -108,20 +113,38 @@ export function BlogEditor({
   const [uploading, setUploading] = useState(false);
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
   const [dirty, setDirty] = useState(false);
+  const [slugSuggestions, setSlugSuggestions] = useState<string[]>([]);
+  const [suggesting, setSuggesting] = useState(false);
 
   // Derived during render (not in an effect) so typing the title cannot
   // trigger a second render pass.
   const slugValue = slugTouched ? slug : slugify(title);
 
-  const tags = useMemo(
-    () =>
-      tagsInput
-        .split(",")
-        .map((tag) => tag.trim())
-        .filter(Boolean)
-        .slice(0, 12),
-    [tagsInput]
-  );
+  // Ask the server for three free slugs as the title changes, so a collision
+  // is visible before the admin saves.
+  useEffect(() => {
+    const tooShort = title.trim().length < 4;
+    let cancelled = false;
+    const timer = window.setTimeout(async () => {
+      if (tooShort) {
+        setSlugSuggestions([]);
+        return;
+      }
+
+      setSuggesting(true);
+      const result = await suggestBlogSlugs({ title, id: initial.id }).catch(
+        () => null
+      );
+      if (cancelled) return;
+      setSuggesting(false);
+      setSlugSuggestions(result?.status === "success" ? result.slugs : []);
+    }, tooShort ? 0 : 450);
+
+    return () => {
+      cancelled = true;
+      window.clearTimeout(timer);
+    };
+  }, [title, initial.id]);
 
   const stats = markdownStats(body);
 
@@ -133,9 +156,9 @@ export function BlogEditor({
         excerpt,
         body,
         coverImage,
-        category,
+        categories: selectedCategories,
         authorName,
-        tags: tagsInput,
+        tags,
         featured,
         published,
         publishedAt,
@@ -146,9 +169,9 @@ export function BlogEditor({
       excerpt,
       body,
       coverImage,
-      category,
+      selectedCategories,
       authorName,
-      tagsInput,
+      tags,
       featured,
       published,
       publishedAt,
@@ -314,7 +337,10 @@ export function BlogEditor({
         excerpt,
         body,
         coverImage,
-        category: category || categories[0] || "trade",
+        categories:
+          selectedCategories.length > 0
+            ? selectedCategories
+            : [categories[0] ?? "trade"],
         authorName: authorName || "Ethio Trade",
         tags,
         featured,
@@ -336,9 +362,9 @@ export function BlogEditor({
         excerpt,
         body,
         coverImage,
-        category,
+        categories: selectedCategories,
         authorName,
-        tags: tagsInput,
+        tags,
         featured,
         published: nextPublished,
         publishedAt,
@@ -423,72 +449,132 @@ export function BlogEditor({
       <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_300px] xl:grid-cols-[minmax(0,1fr)_330px]">
         {/* Content column */}
         <div className="min-w-0 space-y-3">
-          <div className="rounded-xl border bg-card p-3 sm:p-4">
-            <Label htmlFor="post-title" className="sr-only">
-              Post title
-            </Label>
-            <Input
-              id="post-title"
-              value={title}
-              placeholder="Post title"
-              maxLength={160}
-              aria-invalid={Boolean(fieldErrors.title)}
-              onChange={(event) => {
-                setTitle(event.target.value);
-                clearError("title");
-              }}
-              className="h-auto border-0 bg-transparent px-0 py-1 text-xl font-semibold shadow-none focus-visible:ring-0 sm:text-2xl"
-            />
-            {fieldErrors.title ? (
-              <p className="mt-1 text-xs text-destructive">{fieldErrors.title}</p>
-            ) : null}
-
-            <div className="mt-2 flex items-center gap-1.5 border-t pt-2 text-xs text-muted-foreground">
-              <span className="shrink-0 font-mono">/blog/</span>
-              <Input
-                value={slugValue}
-                aria-label="Post slug"
-                spellCheck={false}
-                autoCapitalize="none"
-                aria-invalid={Boolean(fieldErrors.slug)}
-                onChange={(event) => {
-                  setSlugTouched(true);
-                  setSlug(event.target.value.toLowerCase().replace(/\s+/g, "-"));
-                }}
-                onBlur={() => {
-                  if (!slugTouched) return;
-                  setSlug(slugify(slugValue));
-                }}
-                className="h-7 flex-1 border-0 bg-transparent px-1 font-mono text-xs shadow-none focus-visible:ring-0"
-              />
-            </div>
-            {fieldErrors.slug ? (
-              <p className="text-xs text-destructive">{fieldErrors.slug}</p>
-            ) : slugTouched ? (
-              <p className="text-[11px] text-muted-foreground">
-                Changing a slug breaks existing links to this post.
-              </p>
-            ) : (
-              <p className="text-[11px] text-muted-foreground">
-                Generated from the title — edit to override.
-              </p>
-            )}
-
-            <div className="mt-3 border-t pt-3">
-              <Label htmlFor="post-excerpt" className="text-xs">
-                Excerpt
+          <div className="rounded-xl border bg-card p-3 sm:p-5">
+            <div className="space-y-1.5">
+              <Label htmlFor="post-title" className="text-xs font-medium">
+                Title
               </Label>
+              <Input
+                id="post-title"
+                value={title}
+                placeholder="What is this post about?"
+                maxLength={160}
+                aria-invalid={Boolean(fieldErrors.title)}
+                onChange={(event) => {
+                  setTitle(event.target.value);
+                  clearError("title");
+                }}
+                className="h-11 w-full text-base font-semibold sm:text-lg"
+              />
+              {fieldErrors.title ? (
+                <p className="text-xs text-destructive">{fieldErrors.title}</p>
+              ) : null}
+            </div>
+
+            <div className="mt-4 space-y-1.5">
+              <div className="flex items-center justify-between gap-2">
+                <Label htmlFor="post-slug" className="text-xs font-medium">
+                  URL slug
+                </Label>
+                {slugTouched ? (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setSlugTouched(false);
+                      setSlug("");
+                    }}
+                    className="text-[11px] font-medium text-brand hover:underline"
+                  >
+                    Use title again
+                  </button>
+                ) : null}
+              </div>
+              <div className="flex min-w-0 items-center gap-1.5 rounded-lg border border-input bg-transparent px-2.5 transition-colors focus-within:border-ring focus-within:ring-3 focus-within:ring-ring/50 dark:bg-input/30">
+                <span className="shrink-0 font-mono text-xs text-muted-foreground">
+                  /blog/
+                </span>
+                <Input
+                  id="post-slug"
+                  value={slugValue}
+                  spellCheck={false}
+                  autoCapitalize="none"
+                  aria-invalid={Boolean(fieldErrors.slug)}
+                  onChange={(event) => {
+                    setSlugTouched(true);
+                    setSlug(event.target.value.toLowerCase().replace(/\s+/g, "-"));
+                  }}
+                  onBlur={() => {
+                    if (!slugTouched) return;
+                    setSlug(slugify(slugValue));
+                  }}
+                  className="h-9 min-w-0 flex-1 border-0 bg-transparent px-0 font-mono text-sm shadow-none focus-visible:ring-0"
+                />
+              </div>
+              {fieldErrors.slug ? (
+                <p className="text-xs text-destructive">{fieldErrors.slug}</p>
+              ) : slugTouched ? (
+                <p className="text-[11px] text-muted-foreground">
+                  Changing a slug breaks existing links to this post.
+                </p>
+              ) : (
+                <p className="text-[11px] text-muted-foreground">
+                  Generated from the title — edit to override.
+                </p>
+              )}
+
+              {slugSuggestions.length ? (
+                <div className="flex flex-wrap items-center gap-1.5 pt-1">
+                  <span className="inline-flex items-center gap-1 text-[11px] text-muted-foreground">
+                    {suggesting ? (
+                      <Loader2 className="size-3 animate-spin" />
+                    ) : (
+                      <Sparkles className="size-3" />
+                    )}
+                    Unique slugs
+                  </span>
+                  {slugSuggestions.map((option) => (
+                    <button
+                      key={option}
+                      type="button"
+                      onClick={() => {
+                        setSlug(option);
+                        setSlugTouched(true);
+                        clearError("slug");
+                      }}
+                      className={cn(
+                        "max-w-full truncate rounded-full border px-2 py-0.5 font-mono text-[11px] transition-colors",
+                        slugValue === option
+                          ? "border-brand bg-brand/10 text-brand"
+                          : "border-border text-muted-foreground hover:border-foreground/30 hover:text-foreground"
+                      )}
+                    >
+                      /{option}
+                    </button>
+                  ))}
+                </div>
+              ) : null}
+            </div>
+
+            <div className="mt-4 space-y-1.5 border-t pt-4">
+              <div className="flex items-center justify-between gap-2">
+                <Label htmlFor="post-excerpt" className="text-xs font-medium">
+                  Description
+                </Label>
+                <span className="text-[11px] text-muted-foreground">
+                  {excerpt.length}/400
+                </span>
+              </div>
               <Textarea
                 id="post-excerpt"
                 value={excerpt}
-                rows={2}
+                rows={3}
                 maxLength={400}
                 placeholder="One or two sentences shown on the blog card and in search results."
                 onChange={(event) => setExcerpt(event.target.value)}
-                className="mt-1 min-h-16 resize-y text-sm"
+                className="min-h-20 resize-y text-sm"
               />
-              <p className="mt-1 text-right text-[11px] text-muted-foreground">
-                {excerpt.length}/400
+              <p className="text-[11px] text-muted-foreground">
+                Shown on the blog card and in search results.
               </p>
             </div>
           </div>
@@ -790,25 +876,31 @@ export function BlogEditor({
 
           <div className="space-y-3 rounded-xl border bg-card p-3">
             <div>
-              <Label htmlFor="post-category" className="text-xs font-medium">
-                Category
+              <Label htmlFor="post-categories" className="text-xs font-medium">
+                Categories
               </Label>
-              <Input
-                id="post-category"
-                value={category}
-                list="blog-categories"
-                placeholder="sourcing"
-                onChange={(event) => setCategory(event.target.value)}
-                className="mt-1 h-8 text-xs"
-              />
-              <datalist id="blog-categories">
-                {categories.map((option) => (
-                  <option key={option} value={option} />
-                ))}
-              </datalist>
-              <p className="mt-1 text-[11px] text-muted-foreground">
-                Pick a known one or type a new category.
-              </p>
+              <div className="mt-1">
+                <CategoryMultiSelect
+                  id="post-categories"
+                  value={selectedCategories}
+                  options={categories}
+                  disabled={isPending}
+                  invalid={Boolean(fieldErrors.categories)}
+                  onChange={(next) => {
+                    setSelectedCategories(next);
+                    clearError("categories");
+                  }}
+                />
+              </div>
+              {fieldErrors.categories ? (
+                <p className="mt-1 text-[11px] text-destructive">
+                  {fieldErrors.categories}
+                </p>
+              ) : (
+                <p className="mt-1 text-[11px] text-muted-foreground">
+                  Pick one or more. They drive the public category filters.
+                </p>
+              )}
             </div>
 
             <div>
@@ -828,29 +920,17 @@ export function BlogEditor({
               <Label htmlFor="post-tags" className="text-xs font-medium">
                 Tags
               </Label>
-              <Input
+              <TagInput
                 id="post-tags"
-                value={tagsInput}
-                placeholder="sourcing, export, pricing"
-                onChange={(event) => setTagsInput(event.target.value)}
-                className="mt-1 h-8 text-xs"
+                value={tags}
+                suggestions={tagSuggestions}
+                disabled={isPending}
+                onChange={setTags}
               />
               <p className="mt-1 text-[11px] text-muted-foreground">
-                Comma separated, up to 12.
+                Type to search suggestions, press Enter or comma to add a
+                #tag. Up to 12.
               </p>
-              {tags.length ? (
-                <div className="mt-1.5 flex flex-wrap gap-1">
-                  {tags.map((tag) => (
-                    <span
-                      key={tag}
-                      className="inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[10px] text-muted-foreground"
-                    >
-                      <Star className="size-2.5" aria-hidden="true" />
-                      {tag}
-                    </span>
-                  ))}
-                </div>
-              ) : null}
             </div>
 
             {initial.updatedAt ? (

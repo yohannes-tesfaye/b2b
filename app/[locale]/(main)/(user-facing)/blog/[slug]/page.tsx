@@ -37,12 +37,12 @@ export default async function BlogPostPage({ params }: { params: Params }) {
   const post = await getBlogPost(slug);
   if (!post) notFound();
 
-  const categoryKey = `categories.${post.category}` as "categories.sourcing";
-  const categoryLabel = t.has(categoryKey)
-    ? t(categoryKey)
-    : post.category;
+  const categoryLabels = post.categories.map((category) => {
+    const key = `categories.${category}` as "categories.sourcing";
+    return t.has(key) ? t(key) : category;
+  });
 
-  const related = await getRelatedPosts(post.slug, post.category);
+  const related = await getRelatedPosts(post.slug, post.categories);
   const date = new Intl.DateTimeFormat(locale === "am" ? "am-ET" : "en-GB", {
     day: "numeric",
     month: "long",
@@ -63,9 +63,16 @@ export default async function BlogPostPage({ params }: { params: Params }) {
               {t("backToBlog")}
             </Link>
 
-            <span className="mt-6 inline-flex rounded-full bg-brand/10 px-3 py-1 text-[11px] font-semibold tracking-wide text-brand uppercase">
-              {categoryLabel}
-            </span>
+            <div className="mt-6 flex flex-wrap gap-1.5">
+              {categoryLabels.map((label) => (
+                <span
+                  key={label}
+                  className="inline-flex rounded-full bg-brand/10 px-3 py-1 text-[11px] font-semibold tracking-wide text-brand uppercase"
+                >
+                  {label}
+                </span>
+              ))}
+            </div>
 
             <h1 className="mt-4 font-heading text-2xl leading-tight font-semibold tracking-tight sm:text-4xl">
               {post.title}

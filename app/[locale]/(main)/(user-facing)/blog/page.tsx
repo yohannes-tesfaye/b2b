@@ -34,6 +34,13 @@ function categoryLabel(
   }
 }
 
+function categoryLabels(
+  t: Parameters<typeof categoryLabel>[0],
+  categories: string[]
+) {
+  return categories.map((category) => categoryLabel(t, category)).join(" · ");
+}
+
 function formatDate(value: string, locale: string) {
   return new Intl.DateTimeFormat(locale === "am" ? "am-ET" : "en-GB", {
     day: "numeric",
@@ -62,7 +69,7 @@ export default async function BlogPage({
       : null;
 
   const filtered = activeCategory
-    ? posts.filter((post) => post.category === activeCategory)
+    ? posts.filter((post) => post.categories.includes(activeCategory))
     : posts;
 
   const [lead, ...rest] = filtered;
@@ -146,7 +153,7 @@ export default async function BlogPage({
                       </p>
                     )}
                     <span className="relative inline-flex rounded-full bg-background/85 px-3 py-1 text-[11px] font-semibold tracking-wide text-brand uppercase backdrop-blur">
-                      {categoryLabel(t, lead.category)}
+                      {categoryLabels(t, lead.categories)}
                     </span>
                     {lead.coverImage ? (
                       <p className="absolute bottom-4 left-6 text-sm font-semibold text-white/90">
@@ -206,7 +213,7 @@ export default async function BlogPage({
                       ) : null}
                       <div className="flex flex-1 flex-col p-5">
                       <span className="text-[11px] font-semibold tracking-wide text-brand uppercase">
-                        {categoryLabel(t, post.category)}
+                        {categoryLabels(t, post.categories)}
                       </span>
                       <h3 className="mt-2 font-heading text-base leading-snug font-semibold">
                         <Link href={`/blog/${post.slug}`} className="hover:underline">
