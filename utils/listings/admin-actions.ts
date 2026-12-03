@@ -5,6 +5,7 @@ import { getCurrentUser } from "@/lib/current-user";
 import { prisma } from "@/lib/prisma";
 import { addDays } from "@/lib/listings";
 import { sendEmail } from "@/lib/email";
+import { notifyFollowersOfListing } from "@/lib/notifications";
 import { adminRoles } from "@/lib/permissions";
 import { parseRoles } from "@/lib/profile";
 import {
@@ -102,6 +103,7 @@ export async function approveListing(id: string): Promise<void> {
       html: `<p>Hi ${listing.user.name ?? ""},</p><p>Your listing "${listing.title}" has been approved and is now live.</p>`,
     });
   }
+  await notifyFollowersOfListing(id);
   revalidateAllListings();
 }
 

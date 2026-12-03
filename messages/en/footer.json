@@ -11,6 +11,9 @@
       "availableGoods": "Available goods",
       "wantedGoods": "Wanted goods",
       "suppliers": "Suppliers by region",
+      "categories": "Browse categories",
+      "about": "About us",
+      "blog": "Trade notes",
       "howItWorks": "How it works",
       "sell": "Sell on Ethio Trade",
       "contact": "Contact",
@@ -21,11 +24,7 @@
     "newsletter": {
       "eyebrow": "Newsletter",
       "title": "Trade intelligence, once a month.",
-      "description": "New suppliers, bulk-price movements and export-ready lots — curated for Ethiopian buyers and sellers.",
-      "placeholder": "Your work email",
-      "button": "Subscribe",
-      "note": "No spam. Unsubscribe anytime.",
-      "success": "Thanks — you're on the list."
+      "description": "New suppliers, bulk-price movements and export-ready lots — curated for Ethiopian buyers and sellers."
     },
     "rights": "© {year} Ethio Trade. All rights reserved.",
     "location": "Addis Ababa, Ethiopia"

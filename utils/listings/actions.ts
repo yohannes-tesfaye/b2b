@@ -9,6 +9,7 @@ import {
   initialListingStatus,
 } from "@/features/listings/settings";
 import { buildListingSearchText } from "@/lib/search";
+import { notifyFollowersOfListing } from "@/lib/notifications";
 import { parseTagSlugs, tagSlugToLabel } from "@/lib/slug";
 import { countryName } from "@/lib/countries";
 import {
@@ -261,6 +262,11 @@ export async function createListing(
         changedById: user.id,
       },
     });
+
+    // Everyone following this company hears about the listing right away.
+    if (status === "active") {
+      await notifyFollowersOfListing(listing.id);
+    }
 
     revalidateListings(user.id);
 

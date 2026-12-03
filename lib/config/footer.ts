@@ -23,13 +23,13 @@ export const FOOTER_COLUMNS: FooterColumn[] = [
     links: [
       { labelKey: "links.availableGoods", href: "/products?type=available" },
       { labelKey: "links.wantedGoods", href: "/products?type=wanted" },
-      { labelKey: "links.suppliers", href: "/#regions" },
     ],
   },
   {
     titleKey: "columns.company",
     links: [
-      { labelKey: "links.howItWorks", href: "/#how-it-works" },
+      { labelKey: "links.about", href: "/about" },
+      { labelKey: "links.blog", href: "/blog" },
       { labelKey: "links.sell", href: "/sign-up" },
       { labelKey: "links.contact", href: "/contact" },
     ],
@@ -37,7 +37,8 @@ export const FOOTER_COLUMNS: FooterColumn[] = [
   {
     titleKey: "columns.support",
     links: [
-      { labelKey: "links.help", href: "/help" },
+      { labelKey: "links.howItWorks", href: "/#how-it-works" },
+      { labelKey: "links.help", href: "/contact" },
       { labelKey: "links.terms", href: "/terms" },
       { labelKey: "links.privacy", href: "/privacy" },
     ],

@@ -9,6 +9,7 @@
     "lint": "eslint",
     "seed": "tsx prisma/seed.ts",
     "taxonomy:seed": "tsx scripts/seed-taxonomy.ts",
+    "blog:seed": "tsx scripts/seed-blog.ts",
     "db:backup": "node scripts/db-backup.mjs"
   },
   "dependencies": {

@@ -9,8 +9,9 @@ export default async function DashboardLayout({
 }) {
   const fullUser = await requireUser();
 
-  const [pendingListings, conversations] = await Promise.all([
+  const [pendingListings, draftPosts, conversations] = await Promise.all([
     prisma.listing.count({ where: { status: "pending" } }),
+    prisma.blogPost.count({ where: { published: false } }),
     prisma.conversation.findMany({
       where: { OR: [{ buyerId: fullUser.id }, { sellerId: fullUser.id }] },
       select: {
@@ -49,6 +50,7 @@ export default async function DashboardLayout({
     <DashboardShell
       user={user}
       pendingListings={pendingListings}
+      draftPosts={draftPosts}
       unreadCount={unreadCount}
     >
       {children}
