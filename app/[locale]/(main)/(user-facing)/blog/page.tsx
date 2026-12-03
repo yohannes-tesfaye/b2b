@@ -4,7 +4,7 @@ import { getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
 import { cn } from "cn";
 import { getBlogPosts } from "@/lib/blog";
-import { BLOG_CATEGORIES } from "@/lib/config/blog-posts";
+import { BLOG_CATEGORIES, blogCoverImage } from "@/lib/config/blog-posts";
 import { NewsletterSignup } from "@/components/social/NewsletterSignup";
 
 type SearchParams = Promise<{ category?: string }>;
@@ -134,32 +134,24 @@ export default async function BlogPage({
               <article className="group overflow-hidden rounded-3xl border border-border bg-card">
                 <div className="grid gap-0 lg:grid-cols-[1.15fr_1fr]">
                   <div className="relative min-h-40 overflow-hidden bg-gradient-to-br from-brand/20 via-brand/5 to-transparent p-6 sm:p-8">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src={blogCoverImage(lead.coverImage)}
+                      alt=""
+                      className="absolute inset-0 h-full w-full object-cover"
+                    />
                     {lead.coverImage ? (
-                      <>
-                        {/* eslint-disable-next-line @next/next/no-img-element */}
-                        <img
-                          src={lead.coverImage}
-                          alt=""
-                          className="absolute inset-0 h-full w-full object-cover"
-                        />
-                        <span
-                          aria-hidden
-                          className="absolute inset-0 bg-gradient-to-t from-black/60 via-black/10 to-transparent"
-                        />
-                      </>
-                    ) : (
-                      <p className="mt-16 hidden text-5xl leading-none font-semibold text-brand/25 sm:block">
-                        {lead.title.slice(0, 1)}
-                      </p>
-                    )}
+                      <span
+                        aria-hidden
+                        className="absolute inset-0 bg-gradient-to-t from-black/60 via-black/10 to-transparent"
+                      />
+                    ) : null}
                     <span className="relative inline-flex rounded-full bg-background/85 px-3 py-1 text-[11px] font-semibold tracking-wide text-brand uppercase backdrop-blur">
                       {categoryLabels(t, lead.categories)}
                     </span>
-                    {lead.coverImage ? (
-                      <p className="absolute bottom-4 left-6 text-sm font-semibold text-white/90">
-                        {lead.authorName}
-                      </p>
-                    ) : null}
+                    <p className="absolute bottom-4 left-6 text-sm font-semibold text-white/90">
+                      {lead.authorName}
+                    </p>
                   </div>
 
                   <div className="p-6 sm:p-8">
@@ -201,16 +193,14 @@ export default async function BlogPage({
                 {rest.map((post) => (
                   <li key={post.slug}>
                     <article className="flex h-full flex-col overflow-hidden rounded-2xl border border-border bg-card transition-colors hover:border-foreground/15">
-                      {post.coverImage ? (
-                        <Link href={`/blog/${post.slug}`} className="block">
-                          {/* eslint-disable-next-line @next/next/no-img-element */}
-                          <img
-                            src={post.coverImage}
-                            alt=""
-                            className="aspect-[16/9] w-full object-cover"
-                          />
-                        </Link>
-                      ) : null}
+                      <Link href={`/blog/${post.slug}`} className="block">
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img
+                          src={blogCoverImage(post.coverImage)}
+                          alt=""
+                          className="aspect-[16/9] w-full object-cover"
+                        />
+                      </Link>
                       <div className="flex flex-1 flex-col p-5">
                       <span className="text-[11px] font-semibold tracking-wide text-brand uppercase">
                         {categoryLabels(t, post.categories)}

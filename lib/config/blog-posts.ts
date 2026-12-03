@@ -10,6 +10,14 @@
  * `- ` list items, `> ` quotes and **bold** / [text](url) inline.
  */
 
+/** Shown on cards whose post has no uploaded cover image yet. */
+export const BLOG_COVER_PLACEHOLDER = "/blog-placeholder.svg";
+
+/** Cover image for a post, falling back to the shared placeholder. */
+export function blogCoverImage(coverImage?: string | null) {
+  return coverImage?.trim() ? coverImage : BLOG_COVER_PLACEHOLDER;
+}
+
 export type BlogPostSeed = {
   slug: string;
   title: string;

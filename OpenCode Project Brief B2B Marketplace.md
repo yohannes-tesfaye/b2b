@@ -44,9 +44,10 @@ Known bugs to fix:
 
 ## 5. Dashboard decision (most important)
 
-There are currently two dashboard trees and it is messy:
+The dashboard consolidation is complete — there is one dashboard per role:
 
-- `app/[locale]/(main)/(dashboard)/dashboard/` gated by `requireAdmin()`, rendered by `components/dashboard/dashboard-shell.tsx` (the sidebar). It holds admin moderation: `/dashboard/created`, `/dashboard/listing`, `/dashboard/user`.
-- `app/[locale]/(main)/(user-facing)/[userId]/dashboard/` with `requireOwnDashboard` and `DashboardNav` (no sidebar). It holds user listings, new, edit, and profile.
+- `app/[locale]/(main)/(dashboard)/dashboard/` — shared signed-in dashboard, gated by `requireUser()`, rendered by `components/dashboard/dashboard-shell.tsx` (the sidebar). Listings, new/edit, favorites, messages and profile live under `/en/dashboard/*`.
+- `app/[locale]/(main)/(dashboard)/admin/` — moderation under `/en/admin/*`, gated by `requireAdmin()`.
+- `app/[locale]/(main)/(dashboard)/dashboard/[...legacy]/page.tsx` — redirects old moderation URLs (`/dashboard/created`, `/dashboard/listing/*`, `/dashboard/user/*`) to `/admin/*`.
 
-**Decision:** one dashboard for everyone. Any signed-in user lands on `/en/dashboard` with the sidebar. Listings (list, new, edit) and profile live inside it: `/en/dashboard/listings`, `/en/dashboard/listings/new`, `/en/dashboard/listings/[id]`, `/en/dashboard/listings/[id]/edit`, `/en/dashboard/profile`. No `userId` in any URL: the user comes from the session, and every listing mutation must verify the signed-in user owns the listing. Admin moderation moves to a separate gated section at `/en/admin` (the existing `/dashboard/listing` moderation page clashes with the new plural `/dashboard/listings`). The `[userId]/dashboard` tree is deleted after everything is moved. Update links in `components/shared/Header.tsx`, `features/listings/actions.ts`, `features/listings/constants.ts` (`ownerListingsPath`), and `lib/dashboard-paths.ts`.
+The old `app/[locale]/(main)/(user-facing)/[userId]/dashboard/` tree and `requireOwnDashboard()` have been deleted. No `userId` appears in dashboard URLs: the user comes from the session, and every listing mutation verifies that the signed-in user owns the listing. Legacy bookmarks still work through `app/[locale]/(main)/(user-facing)/[userId]/dashboard/[[...oldDashboardPath]]/page.tsx`, which ignores the id and uses `legacyDashboardHref()` in `lib/dashboard-redirects.ts` to map old paths onto `/dashboard/*` or `/admin/*`. Both redirect shims (`[[...oldDashboardPath]]` and `dashboard/[...oldDashboardPath]`) share that helper; unknown paths fall back to `/dashboard` instead of looping.
