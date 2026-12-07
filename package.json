@@ -3,12 +3,14 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
+    "predev": "prisma generate",
     "dev": "next dev",
     "build": "prisma generate && next build",
     "start": "next start",
     "lint": "eslint",
     "seed": "tsx prisma/seed.ts",
     "taxonomy:seed": "tsx scripts/seed-taxonomy.ts",
+    "blog:seed": "tsx scripts/seed-blog.ts",
     "db:backup": "node scripts/db-backup.mjs"
   },
   "dependencies": {

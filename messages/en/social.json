@@ -1,0 +1,230 @@
+{
+  "about": {
+    "metaTitle": "About us",
+    "metaDescription": "Ethio Trade is the B2B marketplace connecting Ethiopian manufacturers and suppliers with verified wholesale buyers at home and abroad.",
+    "eyebrow": "About us",
+    "title": "The trading floor for Ethiopian business.",
+    "subtitle": "We built Ethio Trade so a buyer in Dubai or Addis Ababa can find a verified Ethiopian manufacturer, compare real capacity and start a conversation — without a middleman taking a cut of every step.",
+    "ctaBrowse": "Browse the marketplace",
+    "ctaContact": "Talk to our team",
+    "stats": {
+      "suppliers": "Verified suppliers",
+      "categories": "Product categories",
+      "countries": "Countries served",
+      "responseTime": "Median reply time"
+    },
+    "story": {
+      "eyebrow": "Our story",
+      "title": "Built by people who have shipped the container.",
+      "p1": "Sourcing in Ethiopia used to mean phone calls, forwarded price lists and a lot of driving. Buyers could not tell a factory from a broker, and factories could not reach buyers outside their network.",
+      "p2": "Ethio Trade puts both sides in one place: structured listings, real company profiles and a direct message thread. Every listing shows the quantity, the terms and the documents, so the first conversation starts with facts.",
+      "p3": "We stay deliberately narrow. We do not handle payments or freight — we make the introduction reliable, then get out of the way."
+    },
+    "mission": {
+      "eyebrow": "Our mission",
+      "title": "Make Ethiopian supply chains easy to trust.",
+      "body": "Verified profiles, published terms and public buyer ratings mean the risk of a first order drops every month the marketplace grows.",
+      "team": "A small team in Addis Ababa, with regional reviewers.",
+      "coverage": "Manufacturers, raw materials, agricultural commodities and packaging."
+    },
+    "values": {
+      "title": "What we hold to",
+      "subtitle": "Four rules that decide what we build and what we refuse to build.",
+      "items": {
+        "verified": {
+          "title": "Verified first",
+          "body": "Company documents are checked before a profile earns the verified badge."
+        },
+        "transparent": {
+          "title": "Transparent terms",
+          "body": "Quantity, Incoterms and MOQ belong on the listing, not in a PDF sent later."
+        },
+        "local": {
+          "title": "Local knowledge",
+          "body": "Our reviewers know the corridors, the seasons and the paperwork."
+        },
+        "direct": {
+          "title": "Direct by default",
+          "body": "Buyer and seller talk to each other. We do not sit in the middle of the thread."
+        }
+      }
+    },
+    "timeline": {
+      "eyebrow": "Milestones",
+      "title": "Where we are",
+      "items": {
+        "founded": {
+          "title": "Ethio Trade goes live",
+          "body": "Launched with a hand-checked set of Ethiopian manufacturers and suppliers."
+        },
+        "firstThousand": {
+          "title": "First thousand listings",
+          "body": "Available goods and buyer requests across textiles, agro-processing and packaging."
+        },
+        "regional": {
+          "title": "Regional buyers",
+          "body": "Buyers from the Gulf, East Africa and Europe start sourcing through the platform."
+        },
+        "next": {
+          "title": "Ratings and following",
+          "body": "Public merchant ratings, company following and newsletter briefings ship this year."
+        }
+      }
+    },
+    "newsletter": {
+      "eyebrow": "Newsletter",
+      "title": "One briefing a month.",
+      "body": "New suppliers, price movements and export-ready lots, curated for Ethiopian buyers and sellers."
+    }
+  },
+  "contact": {
+    "metaTitle": "Contact us",
+    "metaDescription": "Ask Ethio Trade a question about sourcing, selling, accounts or partnerships. We reply by email within one business day.",
+    "eyebrow": "Contact",
+    "title": "Ask us anything.",
+    "subtitle": "Send a question and our team replies by email, usually within one business day. For sourcing help, include the product and volume you have in mind.",
+    "formTitle": "Send a question",
+    "formSubtitle": "We answer by email, to the address you give below.",
+    "name": "Your name",
+    "email": "Email address",
+    "topic": "What is it about?",
+    "topicPlaceholder": "Choose a topic",
+    "message": "Your question",
+    "messagePlaceholder": "Tell us what you need — product, quantity, destination, timeline.",
+    "send": "Send question",
+    "replyTime": "We reply within one business day.",
+    "successTitle": "Your question is on its way",
+    "successBody": "A copy has been emailed to you. Our team replies to that address within one business day.",
+    "success": "Question sent. Check your inbox for a copy.",
+    "failed": "We could not send your question. Please try again, or email us directly.",
+    "validationError": "Please check the highlighted fields.",
+    "nameRequired": "Please tell us your name.",
+    "nameMax": "That name is too long.",
+    "emailRequired": "An email address is required.",
+    "emailInvalid": "That email address does not look right.",
+    "subjectMin": "Please choose a topic.",
+    "subjectMax": "That topic is too long.",
+    "messageMin": "Please add a little more detail (at least 20 characters).",
+    "messageMax": "Please keep the question under 4000 characters.",
+    "topics": {
+      "general": "General question",
+      "buying": "Buying / sourcing",
+      "selling": "Selling on Ethio Trade",
+      "account": "Account and billing",
+      "partnership": "Partnership",
+      "report": "Report a listing"
+    },
+    "channels": {
+      "email": {
+        "title": "Email us",
+        "hint": "Best for detailed questions."
+      },
+      "phone": {
+        "title": "Call us",
+        "hint": "Weekdays, 8:30–17:30 EAT."
+      },
+      "office": {
+        "title": "Visit the office",
+        "hint": "Appointments recommended."
+      },
+      "hours": {
+        "title": "Office hours"
+      }
+    },
+    "helpful": {
+      "title": "Might answer it faster",
+      "howItWorks": "How Ethio Trade works",
+      "blog": "Trade guides on the blog",
+      "categories": "Browse by category"
+    }
+  },
+  "blog": {
+    "metaTitle": "Trade notes",
+    "metaDescription": "Practical guides on sourcing, logistics, export documents and market trends for Ethiopian buyers and sellers.",
+    "eyebrow": "Trade notes",
+    "title": "Guides from the trading floor.",
+    "subtitle": "Sourcing checklists, Incoterms, export documentation and market trends — written for people moving real cargo.",
+    "filterLabel": "Filter by topic",
+    "all": "All",
+    "empty": "No posts in this topic yet.",
+    "readMore": "Read the guide",
+    "readTime": "{minutes} min read",
+    "backToBlog": "All trade notes",
+    "related": "Keep reading",
+    "cta": {
+      "title": "Ready to source?",
+      "body": "Browse verified suppliers or post what you need.",
+      "button": "Browse the marketplace"
+    },
+    "newsletter": {
+      "eyebrow": "Newsletter",
+      "title": "Get the next guide by email",
+      "body": "One briefing a month: new suppliers, price movements and export-ready lots."
+    },
+    "categories": {
+      "sourcing": "Sourcing",
+      "logistics": "Logistics",
+      "compliance": "Compliance",
+      "market": "Market"
+    }
+  },
+  "categories": {
+    "metaTitle": "Categories",
+    "metaDescription": "Browse Ethiopian wholesale categories — available goods and live buyer requests.",
+    "eyebrow": "Categories",
+    "title": "Every category on the marketplace.",
+    "subtitle": "Start from the product you need. Each category opens the live listings with filters for country, industry and terms.",
+    "availableGoods": "Available goods",
+    "wantedGoods": "Buyer requests",
+    "allCategories": "All categories",
+    "categoryCount": "{count} categories",
+    "listingCount": "{count} listings",
+    "noListings": "No live listings yet",
+    "industries": "Browse by industry",
+    "industriesHint": "Filter suppliers and listings by the industry they serve.",
+    "popularTags": "Popular tags"
+  },
+  "newsletter": {
+    "placeholder": "Your work email",
+    "button": "Subscribe",
+    "note": "No spam. Unsubscribe anytime.",
+    "success": "Thanks — you're on the list. Check your inbox.",
+    "subscribed": "Thanks — you're on the list.",
+    "alreadySubscribed": "You're already subscribed.",
+    "failed": "That did not work. Please try again.",
+    "emailRequired": "Enter your email address.",
+    "emailInvalid": "That email address does not look right."
+  },
+  "reviews": {
+    "title": "Buyer reviews",
+    "count": "{count, plural, =0 {No reviews yet} =1 {1 review} other {# reviews}}",
+    "average": "{value} average",
+    "rate": "Rate",
+    "edit": "Your rating",
+    "submit": "Publish review",
+    "cancel": "Cancel",
+    "saved": "Thanks — your review is live.",
+    "signIn": "Sign in to rate this company.",
+    "pickStars": "Pick a star rating first.",
+    "commentPlaceholder": "How was the order, communication and delivery?",
+    "starLabel": "{count} stars",
+    "starsOutOf": "{count} out of 5",
+    "empty": "No written reviews yet",
+    "emptyHint": "Buyers who complete an order can rate this company.",
+    "anonymous": "Buyer",
+    "failed": "Could not save your review. Please try again.",
+    "invalid": "Pick a rating between 1 and 5.",
+    "self": "You cannot review your own company.",
+    "notFound": "Company not found."
+  },
+  "follow": {
+    "follow": "Follow",
+    "following": "Following",
+    "followers": "{count, plural, =0 {No followers yet} =1 {1 follower} other {# followers}}",
+    "followed": "You now follow {name}",
+    "unfollowed": "You no longer follow {name}",
+    "signIn": "Sign in to follow this company.",
+    "self": "You cannot follow yourself.",
+    "failed": "Could not update your follow. Please try again."
+  }
+}

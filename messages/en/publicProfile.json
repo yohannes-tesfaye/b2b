@@ -4,6 +4,7 @@
       "verified": "Verified",
       "companySize": "{size} employees",
       "memberSince": "Member since {date}",
+      "reviewCount": "{count, plural, =1 {1 review} other {# reviews}}",
       "listings": "Listings",
       "active": "Active",
       "editProfile": "Edit profile",

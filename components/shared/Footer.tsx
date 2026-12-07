@@ -3,7 +3,7 @@ import { useTranslations } from "next-intl";
 import { SITE } from "@/lib/config/site";
 import { BrandMark } from "./header/BrandMark";
 import { FooterColumns } from "./footer/FooterColumns";
-import { NewsletterForm } from "./footer/NewsletterForm";
+import { NewsletterSignup } from "@/components/social/NewsletterSignup";
 
 /**
  * Creamy light footer: newsletter band, brand/contact block, config-driven
@@ -27,7 +27,7 @@ export default function Footer() {
             </p>
           </div>
           <div className="w-full lg:max-w-md lg:justify-self-end">
-            <NewsletterForm />
+            <NewsletterSignup source="footer" />
           </div>
         </section>
 

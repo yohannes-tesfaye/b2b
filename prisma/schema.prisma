@@ -43,6 +43,13 @@ model User {
   sellerConversations  Conversation[]         @relation("SellerConversations")
   messagesSent         Message[]
   siteSettingsUpdated  SiteSetting[]          @relation("SiteSettingUpdates")
+  following            Follow[]               @relation("Following")
+  followers            Follow[]               @relation("Followers")
+  notifications        Notification[]
+  reviewsWritten       MerchantReview[]       @relation("ReviewAuthor")
+  reviewsReceived      MerchantReview[]       @relation("ReviewMerchant")
+  contactMessages      ContactMessage[]
+  blogPosts            BlogPost[]
 
   @@unique([email])
   @@map("user")
@@ -309,4 +316,152 @@ model SiteSetting {
 
   @@index([updatedById])
   @@map("site_setting")
+}
+
+// ---------------------------------------------------------------------------
+// Merchant following: buyers can follow a company and receive notifications
+// (in-app, plus email when they opt in) about that company's new listings.
+// ---------------------------------------------------------------------------
+model Follow {
+  id         String   @id @default(cuid())
+  followerId String
+  follower   User     @relation("Following", fields: [followerId], references: [id], onDelete: Cascade)
+  merchantId String
+  merchant   User     @relation("Followers", fields: [merchantId], references: [id], onDelete: Cascade)
+  /** In-app notifications are always on; this only controls the email copy. */
+  notify     Boolean  @default(true)
+  createdAt  DateTime @default(now())
+
+  @@unique([followerId, merchantId])
+  @@index([followerId])
+  @@index([merchantId, createdAt])
+  @@map("follow")
+}
+
+// ---------------------------------------------------------------------------
+// In-app notifications (bell menu). One row per recipient; `href` points at
+// the page the notification is about.
+// ---------------------------------------------------------------------------
+model Notification {
+  id        String    @id @default(cuid())
+  userId    String
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  /** follow | listing | review | inquiry | system */
+  type      String
+  title     String
+  body      String    @default("")
+  href      String?
+  readAt    DateTime?
+  createdAt DateTime  @default(now())
+
+  @@index([userId, createdAt])
+  @@index([userId, readAt])
+  @@map("notification")
+}
+
+// ---------------------------------------------------------------------------
+// Merchant ratings: one review per buyer per company, editable.
+// ---------------------------------------------------------------------------
+model MerchantReview {
+  id         String   @id @default(cuid())
+  merchantId String
+  merchant   User     @relation("ReviewMerchant", fields: [merchantId], references: [id], onDelete: Cascade)
+  authorId   String
+  author     User     @relation("ReviewAuthor", fields: [authorId], references: [id], onDelete: Cascade)
+  /** 1-5 stars. */
+  rating     Int
+  comment    String   @default("")
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  @@unique([merchantId, authorId])
+  @@index([merchantId, createdAt])
+  @@map("merchant_review")
+}
+
+// ---------------------------------------------------------------------------
+// Newsletter list. `confirmToken` lets us double-opt-in once the Resend key
+// and sending domain are configured.
+// ---------------------------------------------------------------------------
+model NewsletterSubscriber {
+  id           String    @id @default(cuid())
+  email        String    @unique
+  locale       String    @default("en")
+  /** footer | about | blog | popup */
+  source       String    @default("footer")
+  /** pending | subscribed | unsubscribed */
+  status       String    @default("subscribed")
+  confirmToken String?
+  confirmedAt  DateTime?
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+
+  @@index([status, createdAt])
+  @@map("newsletter_subscriber")
+}
+
+// ---------------------------------------------------------------------------
+// Questions sent through the contact form, kept as a backstop when email
+// delivery is not configured yet.
+// ---------------------------------------------------------------------------
+model ContactMessage {
+  id        String   @id @default(cuid())
+  name      String
+  email     String
+  subject   String
+  body      String
+  userId    String?
+  user      User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+  /** new | read | replied | archived */
+  status    String   @default("new")
+  createdAt DateTime @default(now())
+
+  @@index([status, createdAt])
+  @@map("contact_message")
+}
+
+// ---------------------------------------------------------------------------
+// Editorial blog. `body` is markdown — see `lib/markdown.ts` for the exact
+// syntax. Cover and inline images are stored in `BlogImage` and referenced by
+// URL (`/api/blog-images/<id>`) so post bodies stay small.
+// ---------------------------------------------------------------------------
+model BlogPost {
+  id          String    @id @default(cuid())
+  slug        String    @unique
+  title       String
+  excerpt     String    @default("")
+  body        String
+  coverImage  String?
+  categories  String[]  @default([])
+  authorName  String    @default("Ethio Trade")
+  authorId    String?
+  author      User?     @relation(fields: [authorId], references: [id], onDelete: SetNull)
+  tags        String[]  @default([])
+  featured    Boolean   @default(false)
+  published   Boolean   @default(false)
+  publishedAt DateTime?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  @@index([published, publishedAt])
+  @@index([categories], type: Gin)
+  @@map("blog_post")
+}
+
+// ---------------------------------------------------------------------------
+// Uploaded blog images (covers and inline figures). Bytes live in the database
+// because the project has no blob store; `/api/blog-images/[id]` serves them
+// with a long cache header.
+// ---------------------------------------------------------------------------
+model BlogImage {
+  id        String   @id @default(cuid())
+  mimeType  String   @default("image/jpeg")
+  data      Bytes
+  width     Int?
+  height    Int?
+  alt       String   @default("")
+  createdAt DateTime @default(now())
+
+  @@index([createdAt])
+  @@map("blog_image")
 }

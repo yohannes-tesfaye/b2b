@@ -15,6 +15,7 @@ import publicProfileEn from "../messages/en/publicProfile.json";
 import notFoundEn from "../messages/en/notFound.json";
 import legalEn from "../messages/en/legal.json";
 import helpEn from "../messages/en/help.json";
+import socialEn from "../messages/en/social.json";
 import commonAm from "../messages/am/common.json";
 import headerAm from "../messages/am/header.json";
 import heroAm from "../messages/am/hero.json";
@@ -28,11 +29,12 @@ import publicProfileAm from "../messages/am/publicProfile.json";
 import notFoundAm from "../messages/am/notFound.json";
 import legalAm from "../messages/am/legal.json";
 import helpAm from "../messages/am/help.json";
+import socialAm from "../messages/am/social.json";
 import { routing } from "./routing";
 
 const messageFiles = {
-  en: { ...commonEn, ...headerEn, ...heroEn, ...authEn, ...productEn, ...footerEn, ...homeEn, ...listingEn, ...inboxEn, ...publicProfileEn, ...notFoundEn, ...legalEn, ...helpEn },
-  am: { ...commonAm, ...headerAm, ...heroAm, ...authAm, ...productAm, ...footerAm, ...homeAm, ...listingAm, ...inboxAm, ...publicProfileAm, ...notFoundAm, ...legalAm, ...helpAm },
+  en: { ...commonEn, ...headerEn, ...heroEn, ...authEn, ...productEn, ...footerEn, ...homeEn, ...listingEn, ...inboxEn, ...publicProfileEn, ...notFoundEn, ...legalEn, ...helpEn, ...socialEn },
+  am: { ...commonAm, ...headerAm, ...heroAm, ...authAm, ...productAm, ...footerAm, ...homeAm, ...listingAm, ...inboxAm, ...publicProfileAm, ...notFoundAm, ...legalAm, ...helpAm, ...socialAm },
 } as const;
 
 export type Messages = (typeof messageFiles)["en"];
