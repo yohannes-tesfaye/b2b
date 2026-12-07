@@ -5,6 +5,7 @@ import {
   CheckCircle2,
   ClipboardList,
   Heart,
+  HelpCircle,
   Inbox,
   LayoutDashboard,
   LogOut,
@@ -227,6 +228,13 @@ function UserMenu({
         >
           <LayoutDashboard className="mr-2 h-4 w-4" />
           {t("myDashboard")}
+        </DropdownMenuItem>
+        <DropdownMenuItem
+          className="cursor-pointer rounded-md py-2.5"
+          render={<Link href="/help" />}
+        >
+          <HelpCircle className="mr-2 h-4 w-4" />
+          {t("nav.help")}
         </DropdownMenuItem>
         <DropdownMenuItem
           className="cursor-pointer rounded-md py-2.5"

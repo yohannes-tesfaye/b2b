@@ -1,6 +1,7 @@
 import {
   BookOpen,
   Factory,
+  HelpCircle,
   Home,
   Info,
   LayoutGrid,
@@ -72,6 +73,7 @@ export const HEADER_NAV: HeaderNavEntry[] = [
   { labelKey: "nav.suppliers", href: "/#regions", icon: Factory },
   { labelKey: "nav.blog", href: "/blog", icon: BookOpen },
   { labelKey: "nav.howItWorks", href: "/#how-it-works", icon: Route },
+  { labelKey: "nav.help", href: "/help", icon: HelpCircle },
 ];
 
 export const MOBILE_NAV_LINKS: NavLinkItem[] = [
@@ -81,4 +83,5 @@ export const MOBILE_NAV_LINKS: NavLinkItem[] = [
   { labelKey: "nav.blog", href: "/blog", icon: BookOpen },
   { labelKey: "nav.about", href: "/about", icon: Info },
   { labelKey: "nav.contact", href: "/contact", icon: Mail },
+  { labelKey: "nav.help", href: "/help", icon: HelpCircle },
 ];
