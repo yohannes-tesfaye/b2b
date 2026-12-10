@@ -10,7 +10,9 @@ import { AdminListingsFilters } from "@/components/dashboard/admin-listings-filt
 import { AdminListingsStats } from "@/components/dashboard/admin-listings-stats";
 import { AdminListingsModerationTable } from "@/components/dashboard/admin-listings-moderation-table";
 import { ListingApprovalToggle } from "@/components/dashboard/listing-approval-toggle";
-import { getRequireListingApproval } from "@/features/listings/settings";
+import { ListingRenewalSetting } from "@/components/dashboard/listing-renewal-setting";
+import { getRequireListingApproval, getListingRenewalDays } from "@/features/listings/settings";
+import { getTranslations } from "next-intl/server";
 
 type SearchParams = Promise<{
   page?: string;
@@ -46,10 +48,12 @@ export default async function AdminListingsPage({
     expiring: sp.expiring === "1",
   });
 
-  const [requireApproval, counts, { listings, total }] = await Promise.all([
+  const [requireApproval, counts, { listings, total }, renewalDays, tRenewal] = await Promise.all([
     getRequireListingApproval(),
     getAdminListingCounts(),
     getAdminListings({ filters, page, pageSize }),
+    getListingRenewalDays(),
+    getTranslations("adminRenewal"),
   ]);
 
   const query: AdminListingQuery = {
@@ -72,7 +76,17 @@ export default async function AdminListingsPage({
         </p>
       </div>
 
-      <ListingApprovalToggle initialEnabled={requireApproval} />
+      <div className="grid gap-3">
+        <ListingApprovalToggle initialEnabled={requireApproval} />
+        <ListingRenewalSetting
+          initialDays={renewalDays}
+          label={tRenewal("label")}
+          help={tRenewal("help")}
+          saveLabel={tRenewal("save")}
+          savedMessage={tRenewal("saved")}
+          errorMessage={tRenewal("error")}
+        />
+      </div>
       <AdminListingsStats counts={counts} query={query} />
       <AdminListingsFilters query={query} />
       <AdminListingsModerationTable

@@ -10,9 +10,14 @@ import {
   REQUIRE_LISTING_APPROVAL_KEY,
   SITE_SETTINGS_TAG,
 } from "@/features/listings/settings";
+import { SITE_SETTING_LISTING_RENEWAL_DAYS } from "@/lib/config/listing-lifecycle";
 
 const inputSchema = z.object({
   requireApproval: z.boolean(),
+});
+
+const renewalDaysSchema = z.object({
+  days: z.number().int().min(1).max(365),
 });
 
 /**
@@ -44,6 +49,33 @@ export async function setRequireListingApproval(input: {
       updatedById: user.id,
     },
     update: { value, updatedById: user.id },
+  });
+
+  revalidateTag(SITE_SETTINGS_TAG, { expire: 0 });
+  revalidatePath("/[locale]/admin/listings", "page");
+}
+
+/** Admin-only: platform-wide listing renewal period (days). */
+export async function setListingRenewalDays(input: { days: number }): Promise<void> {
+  const parsed = renewalDaysSchema.safeParse(input);
+  if (!parsed.success) {
+    throw new Error("Invalid renewal period");
+  }
+
+  const user = await requireAdmin();
+  const roles = parseRoles(user.role);
+  if (!roles.some((role) => adminRoles.includes(role))) {
+    throw new Error("Forbidden");
+  }
+
+  await prisma.siteSetting.upsert({
+    where: { key: SITE_SETTING_LISTING_RENEWAL_DAYS },
+    create: {
+      key: SITE_SETTING_LISTING_RENEWAL_DAYS,
+      value: String(parsed.data.days),
+      updatedById: user.id,
+    },
+    update: { value: String(parsed.data.days), updatedById: user.id },
   });
 
   revalidateTag(SITE_SETTINGS_TAG, { expire: 0 });

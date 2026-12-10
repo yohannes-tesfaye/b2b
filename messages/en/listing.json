@@ -54,5 +54,12 @@
     "on": "New listings now require approval.",
     "off": "New listings now go live immediately.",
     "error": "Could not update the approval setting."
+  },
+  "adminRenewal": {
+    "label": "Listing renewal period (days)",
+    "help": "Platform-wide default used when a listing is published, approved, or renewed. Per-tier override will come later.",
+    "save": "Save",
+    "saved": "Renewal period updated.",
+    "error": "Could not update renewal period."
   }
 }

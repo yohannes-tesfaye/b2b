@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { getCurrentUser } from "@/lib/current-user";
 import { prisma } from "@/lib/prisma";
 import { addDays } from "@/lib/listings";
+import { getListingRenewalDays } from "@/features/listings/settings";
 import { sendEmail } from "@/lib/email";
 import { notifyFollowersOfListing } from "@/lib/notifications";
 import { adminRoles } from "@/lib/permissions";
@@ -64,6 +65,7 @@ function normaliseIds(ids: string[]) {
 export async function approveListing(id: string): Promise<void> {
   const reviewer = await requireAdminUser();
   const now = new Date();
+  const renewalDays = await getListingRenewalDays();
 
   const listing = await prisma.listing.findUnique({
     where: { id },
@@ -81,9 +83,8 @@ export async function approveListing(id: string): Promise<void> {
         rejectionReason: null,
         reviewedById: reviewer.id,
         reviewedAt: now,
-        // The listing's clock starts when it is approved, not when it was
-        // submitted for review.
-        expiresAt: addDays(now, listing.durationDays),
+        // Platform renewal period (per-tier override will plug in later).
+        expiresAt: addDays(now, renewalDays),
       },
     });
     await tx.listingStatusHistory.create({
@@ -199,6 +200,7 @@ export async function bulkApproveListings(
   const reviewer = await requireAdminUser();
   const listingIds = normaliseIds(ids);
   const now = new Date();
+  const renewalDays = await getListingRenewalDays();
   let updated = 0;
   let approved: { title: string; user: { email: string; name: string | null } | null }[] = [];
 
@@ -216,7 +218,8 @@ export async function bulkApproveListings(
           rejectionReason: null,
           reviewedById: reviewer.id,
           reviewedAt: now,
-          expiresAt: addDays(now, listing.durationDays),
+          // Platform renewal period (per-tier override will plug in later).
+          expiresAt: addDays(now, renewalDays),
         },
       });
       await tx.listingStatusHistory.create({

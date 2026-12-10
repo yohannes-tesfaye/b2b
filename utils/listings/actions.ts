@@ -3,9 +3,10 @@
 import { revalidatePath } from "next/cache";
 import { getCurrentUser } from "@/lib/current-user";
 import { prisma } from "@/lib/prisma";
-import { addDays, effectiveStatus } from "@/lib/listings";
+import { addDays, effectiveStatus, isExpiringSoon } from "@/lib/listings";
 import {
   getRequireListingApproval,
+  getListingRenewalDays,
   initialListingStatus,
 } from "@/features/listings/settings";
 import { buildListingSearchText } from "@/lib/search";
@@ -237,13 +238,15 @@ export async function createListing(
   const payload = listingPayload(parsed.data);
   const requireApproval = await getRequireListingApproval();
   const status = initialListingStatus(requireApproval);
+  const renewalDays = await getListingRenewalDays();
   const saveData = {
     ...payload,
     userId: user.id,
     // Admin-controlled: when approval is required the listing waits for
     // review; otherwise it is auto-approved and goes live immediately.
     status,
-    expiresAt: addDays(new Date(), parsed.data.durationDays),
+    // Platform renewal period (per-tier override will plug in later).
+    expiresAt: addDays(new Date(), renewalDays),
   };
   console.log("[createListing] saving", {
     callId,
@@ -332,6 +335,7 @@ export async function updateListing(
   }
 
   try {
+    const renewalDays = await getListingRenewalDays();
     // Scope the write to the owner so another user's listing can never be
     // updated, even if the id is tampered with.
     const result = await prisma.listing.updateMany({
@@ -339,10 +343,10 @@ export async function updateListing(
       data: {
         ...listingPayload(parsed.data),
         // Edits publish immediately, no admin re-review. The expiry clock
-        // restarts now.
+        // restarts now (platform renewal period; per-tier override later).
         status: "active",
         rejectionReason: null,
-        expiresAt: addDays(new Date(), parsed.data.durationDays),
+        expiresAt: addDays(new Date(), renewalDays),
       },
     });
     if (!result.count) {
@@ -396,23 +400,48 @@ export async function renewListing(id: string): Promise<void> {
 
   const listing = await prisma.listing.findFirst({
     where: { id, userId: user.id },
-    select: { id: true, status: true, expiresAt: true, durationDays: true },
+    select: { id: true, status: true, expiresAt: true },
   });
   if (!listing) throw new Error("Listing not found");
-  if (effectiveStatus(listing) !== "expired") {
-    throw new Error("Only expired listings can be renewed");
+
+  const effective = effectiveStatus(listing);
+  const expiring = isExpiringSoon(listing);
+  if (effective !== "expired" && !expiring) {
+    throw new Error("Only expired or expiring listings can be renewed");
   }
 
-  await prisma.listing.updateMany({
+  const [requireApproval, renewalDays] = await Promise.all([
+    getRequireListingApproval(),
+    getListingRenewalDays(),
+  ]);
+  const status = initialListingStatus(requireApproval);
+
+  const result = await prisma.listing.updateMany({
     where: { id, userId: user.id },
     data: {
-      // Renewals re-publish immediately, no admin re-approval. The expiry
-      // clock restarts now.
-      status: "active",
+      status,
       rejectionReason: null,
-      expiresAt: addDays(new Date(), listing.durationDays),
+      // Platform renewal period (per-tier override will plug in later).
+      expiresAt: addDays(new Date(), renewalDays),
+      reminderSentAt: null,
+      expiryNoticeSentAt: null,
     },
   });
+  if (!result.count) throw new Error("Listing not found");
+
+  await prisma.listingStatusHistory.create({
+    data: {
+      listingId: id,
+      fromStatus: listing.status,
+      toStatus: status,
+      reason: "renewed",
+      changedById: user.id,
+    },
+  });
+
+  if (status === "active") {
+    await notifyFollowersOfListing(id);
+  }
 
   revalidateListings(user.id, id);
 }
