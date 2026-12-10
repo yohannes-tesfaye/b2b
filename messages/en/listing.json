@@ -122,7 +122,12 @@
     },
     "status": {
       "sold": "Sold",
-      "hidden": "Hidden"
+      "hidden": "Hidden",
+      "pending": "Pending approval",
+      "active": "Active",
+      "rejected": "Rejected",
+      "expired": "Expired",
+      "closed": "Closed"
     },
     "adminActions": {
       "expire": "Expire",

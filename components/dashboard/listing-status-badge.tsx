@@ -1,5 +1,19 @@
+"use client";
+
+import { useTranslations } from "next-intl";
 import { Badge } from "@/components/ui/badge";
-import { LISTING_STATUS_META, effectiveStatus } from "@/lib/listings";
+import { effectiveStatus } from "@/lib/listings";
+import type { ListingStatus } from "@/types/listing";
+
+const VARIANT: Record<ListingStatus, "default" | "secondary" | "destructive" | "outline"> = {
+  pending: "secondary",
+  active: "default",
+  rejected: "destructive",
+  expired: "outline",
+  closed: "outline",
+  sold: "secondary",
+  hidden: "outline",
+};
 
 export function ListingStatusBadge({
   status,
@@ -8,8 +22,9 @@ export function ListingStatusBadge({
   status: string;
   expiresAt: Date | string | null;
 }) {
+  const t = useTranslations("listingLifecycle.status");
   const effective = effectiveStatus({ status, expiresAt });
-  const meta = LISTING_STATUS_META[effective];
+  const label = t.has(effective) ? t(effective) : effective;
 
-  return <Badge variant={meta.variant}>{meta.label}</Badge>;
+  return <Badge variant={VARIANT[effective] ?? "outline"}>{label}</Badge>;
 }

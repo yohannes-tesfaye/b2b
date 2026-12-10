@@ -122,7 +122,12 @@
     },
     "status": {
       "sold": "የተሸጠ",
-      "hidden": "የተደበቀ"
+      "hidden": "የተደበቀ",
+      "pending": "ፍቃድ በመጠባበቅ ላይ",
+      "active": "ንቁ",
+      "rejected": "ውድቅ የተደረገ",
+      "expired": "ጊዜው ያለፈ",
+      "closed": "የተዘጋ"
     },
     "adminActions": {
       "expire": "ጊዜውን አብቃ",
