@@ -3,6 +3,7 @@
 import { useMemo, useState } from "react";
 import { Link } from "@/i18n/navigation";
 import { useRouter } from "@/hooks/use-router";
+import { useTranslations } from "next-intl";
 import {
   BadgeCheck,
   Building2,
@@ -50,6 +51,7 @@ import {
 } from "@/components/dashboard/admin-user-dialogs";
 import { initialsFrom, parseRoles } from "@/lib/profile";
 import { roleLabel } from "@/lib/listings";
+
 import {
   adminUsersHref,
   type AdminUserQuery,
@@ -216,6 +218,7 @@ export function AdminUsersTable({
   currentUserId: string;
 }) {
   const router = useRouter();
+  const tTier = useTranslations("userTier");
   const [dialog, setDialog] = useState<DialogState>(null);
 
   const selectedUser = dialog?.user ?? null;
@@ -249,6 +252,7 @@ export function AdminUsersTable({
             <TableRow>
               <TableHead>User</TableHead>
               <TableHead>Role</TableHead>
+              <TableHead>Tier</TableHead>
               <TableHead>Status</TableHead>
               <TableHead>Company</TableHead>
               <TableHead>Listings</TableHead>
@@ -273,6 +277,11 @@ export function AdminUsersTable({
                     </TableCell>
                     <TableCell>
                       <RoleBadges role={user.role} />
+                    </TableCell>
+                    <TableCell>
+                      <Badge variant="outline" className="capitalize">
+                        {tTier.has((user.tier ?? "free") as "free") ? tTier((user.tier ?? "free") as "free") : tTier("free")}
+                      </Badge>
                     </TableCell>
                     <TableCell>
                       {user.banned ? (

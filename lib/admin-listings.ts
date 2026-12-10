@@ -13,7 +13,7 @@ export const ADMIN_LISTING_PAGE_SIZES = [10, 20] as const;
 
 export const ADMIN_LISTING_STATUS_FILTERS: Array<
   ListingStatus | "all"
-> = ["all", "pending", "active", "rejected", "expired", "closed"];
+> = ["all", "pending", "active", "rejected", "expired", "sold", "hidden", "closed"];
 
 export const ADMIN_LISTING_SORTS = ["newest", "oldest", "expiring"] as const;
 

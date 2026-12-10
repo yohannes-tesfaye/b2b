@@ -123,6 +123,24 @@
     "status": {
       "sold": "የተሸጠ",
       "hidden": "የተደበቀ"
+    },
+    "adminActions": {
+      "expire": "ጊዜውን አብቃ",
+      "restore": "መልስ",
+      "hide": "ደብቅ",
+      "expired": "ዝርዝሩ ጊዜው ተብቋል",
+      "restored": "ዝርዝሩ ተመልሷል",
+      "hidden": "ዝርዝሩ ተደብቋል",
+      "failedExpire": "ዝርዝሩን ማብቃት አልተቻለም",
+      "failedRestore": "ዝርዝሩን መመለስ አልተቻለም",
+      "failedHide": "ዝርዝሩን መደበቅ አልተቻለም"
     }
+  },
+  "userTier": {
+    "free": "ነፃ",
+    "silver": "ሲልቨር",
+    "gold": "ጎልድ",
+    "platinum": "ፕላቲነም",
+    "diamond": "ዳይመንድ"
   }
 }

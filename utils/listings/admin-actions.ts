@@ -37,11 +37,14 @@ function revalidateAllListings() {
 
 const ALLOWED_TRANSITIONS: Record<string, string[]> = {
   // Listings are auto-approved, but admins can still approve anything pending.
-  active: ["pending"],
+  active: ["pending", "expired", "sold", "hidden", "closed"],
   // Nothing is submitted for review anymore, but admins can still take down a
   // live (or closed/expired) listing.
-  rejected: ["pending", "active", "closed", "expired"],
-  closed: ["pending", "active", "rejected", "expired"],
+  rejected: ["pending", "active", "closed", "expired", "hidden", "sold"],
+  closed: ["pending", "active", "rejected", "expired", "sold", "hidden"],
+  expired: ["active", "pending", "sold", "hidden", "closed"],
+  hidden: ["active", "pending", "expired", "sold", "closed", "rejected"],
+  sold: ["active", "expired", "hidden", "closed"],
 };
 
 function assertTransition(from: string, to: string) {
@@ -181,6 +184,79 @@ export async function adminCloseListing(id: string): Promise<void> {
         toStatus: "closed",
         changedById: reviewer.id,
       },
+    });
+  });
+
+  revalidateAllListings();
+}
+
+export async function adminExpireListing(id: string): Promise<void> {
+  const reviewer = await requireAdminUser();
+  const now = new Date();
+
+  await prisma.$transaction(async (tx) => {
+    const listing = await tx.listing.findUnique({ where: { id }, select: { id: true, status: true } });
+    if (!listing) throw new Error("Listing not found");
+    assertTransition(listing.status, "expired");
+
+    await tx.listing.update({
+      where: { id },
+      data: { status: "expired", reviewedById: reviewer.id, reviewedAt: now, expiresAt: now },
+    });
+    await tx.listingStatusHistory.create({
+      data: { listingId: id, fromStatus: listing.status, toStatus: "expired", reason: "expired by admin", changedById: reviewer.id },
+    });
+  });
+
+  revalidateAllListings();
+}
+
+export async function adminRestoreListing(id: string): Promise<void> {
+  const reviewer = await requireAdminUser();
+  const now = new Date();
+  const renewalDays = await getListingRenewalDays();
+
+  await prisma.$transaction(async (tx) => {
+    const listing = await tx.listing.findUnique({ where: { id }, select: { id: true, status: true } });
+    if (!listing) throw new Error("Listing not found");
+    assertTransition(listing.status, "active");
+
+    await tx.listing.update({
+      where: { id },
+      data: {
+        status: "active",
+        rejectionReason: null,
+        reviewedById: reviewer.id,
+        reviewedAt: now,
+        expiresAt: addDays(now, renewalDays),
+        reminderSentAt: null,
+        expiryNoticeSentAt: null,
+      },
+    });
+    await tx.listingStatusHistory.create({
+      data: { listingId: id, fromStatus: listing.status, toStatus: "active", reason: "restored by admin", changedById: reviewer.id },
+    });
+  });
+
+  await notifyFollowersOfListing(id);
+  revalidateAllListings();
+}
+
+export async function adminHideListing(id: string): Promise<void> {
+  const reviewer = await requireAdminUser();
+  const now = new Date();
+
+  await prisma.$transaction(async (tx) => {
+    const listing = await tx.listing.findUnique({ where: { id }, select: { id: true, status: true } });
+    if (!listing) throw new Error("Listing not found");
+    assertTransition(listing.status, "hidden");
+
+    await tx.listing.update({
+      where: { id },
+      data: { status: "hidden", reviewedById: reviewer.id, reviewedAt: now },
+    });
+    await tx.listingStatusHistory.create({
+      data: { listingId: id, fromStatus: listing.status, toStatus: "hidden", reason: "hidden by admin (fake/removed)", changedById: reviewer.id },
     });
   });
 

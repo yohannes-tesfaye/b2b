@@ -4,6 +4,7 @@ export type AdminUserRow = {
   email: string;
   image: string | null;
   role: string | null;
+  tier: string | null;
   banned: boolean | null;
   banReason: string | null;
   banExpires: Date | null;

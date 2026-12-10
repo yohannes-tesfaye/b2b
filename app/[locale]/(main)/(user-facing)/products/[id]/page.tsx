@@ -1,5 +1,9 @@
 import { notFound } from "next/navigation";
 import { prisma } from "@/lib/prisma";
+import { getCurrentUser } from "@/lib/current-user";
+import { adminRoles } from "@/lib/permissions";
+import { parseRoles } from "@/lib/profile";
+
 import {
   categoryLabel,
   daysLeftLabel,
@@ -63,6 +67,16 @@ export default async function ProductDetailPage({
   });
   if (!listing) notFound();
 
+  // Public can only see active, non-expired listings. Owner/admin can preview.
+  const isPublic = listing.status === "active" && (!listing.expiresAt || listing.expiresAt > new Date());
+  if (!isPublic) {
+    const viewer = await getCurrentUser();
+    const roles = parseRoles(viewer?.role);
+    const isOwner = viewer?.id === listing.userId;
+    const isAdmin = roles.some((r) => adminRoles.includes(r));
+    if (!isOwner && !isAdmin) notFound();
+  }
+
   // best-effort view counter
   void prisma.listing
     .update({ where: { id }, data: { views: { increment: 1 } } })
@@ -75,6 +89,7 @@ export default async function ProductDetailPage({
   const related = await prisma.listing.findMany({
     where: {
       status: "active",
+      OR: [{ expiresAt: null }, { expiresAt: { gt: new Date() } }],
       category: listing.category,
       id: { not: listing.id },
     },

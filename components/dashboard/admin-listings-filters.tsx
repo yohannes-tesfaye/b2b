@@ -26,6 +26,8 @@ const STATUS_TABS = [
   { value: "active", label: "Active" },
   { value: "rejected", label: "Rejected" },
   { value: "expired", label: "Expired" },
+  { value: "sold", label: "Sold" },
+  { value: "hidden", label: "Hidden" },
   { value: "closed", label: "Closed" },
 ];
 

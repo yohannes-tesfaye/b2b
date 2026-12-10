@@ -123,6 +123,24 @@
     "status": {
       "sold": "Sold",
       "hidden": "Hidden"
+    },
+    "adminActions": {
+      "expire": "Expire",
+      "restore": "Restore",
+      "hide": "Hide",
+      "expired": "Listing expired",
+      "restored": "Listing restored",
+      "hidden": "Listing hidden",
+      "failedExpire": "Failed to expire listing",
+      "failedRestore": "Failed to restore listing",
+      "failedHide": "Failed to hide listing"
     }
+  },
+  "userTier": {
+    "free": "Free",
+    "silver": "Silver",
+    "gold": "Gold",
+    "platinum": "Platinum",
+    "diamond": "Diamond"
   }
 }
