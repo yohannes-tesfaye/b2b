@@ -153,6 +153,11 @@ model Listing {
   // `location` stays free text (city / region / port).
   countryCode String?
 
+  // Ethiopian region/city slugs (see lib/config/ethiopia-locations.ts).
+  // `location` remains the human-readable label for legacy and display.
+  regionSlug String?
+  citySlug   String?
+
   statusHistory ListingStatusHistory[]
   tags          ListingTag[]
   conversations Conversation[]
@@ -164,6 +169,8 @@ model Listing {
   @@index([expiresAt])
   @@index([reviewedById])
   @@index([countryCode])
+  @@index([status, type, regionSlug, createdAt])
+  @@index([status, regionSlug, category, createdAt])
   @@map("listing")
 }
 

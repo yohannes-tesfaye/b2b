@@ -3,6 +3,8 @@ export type FixKey =
   | "description"
   | "category"
   | "quantity"
+  | "regionSlug"
+  | "citySlug"
   | "location"
   | "durationDays"
   | "qualityStandard"
@@ -21,6 +23,8 @@ export const FIX_KEY_BY_FIELD: Record<string, FixKey> = {
   description: "description",
   category: "category",
   quantity: "quantity",
+  regionSlug: "regionSlug",
+  citySlug: "citySlug",
   location: "location",
   durationDays: "durationDays",
   qualityStandard: "qualityStandard",

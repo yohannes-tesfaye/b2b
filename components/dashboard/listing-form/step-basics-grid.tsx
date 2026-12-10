@@ -1,5 +1,6 @@
 "use client";
 
+import { useLocale } from "next-intl";
 import {
   Select,
   SelectContent,
@@ -9,6 +10,11 @@ import {
 } from "@/components/ui/select";
 import { LISTING_CATEGORIES } from "@/lib/listings";
 import { LISTING_LIMITS } from "@/lib/validation/listing";
+import {
+  ETHIOPIA_REGIONS,
+  formatEthiopiaLocation,
+  getEthiopiaRegion,
+} from "@/lib/config/ethiopia-locations";
 import { FormField } from "./form-field";
 import { TextField } from "./text-field";
 import type { StepProps } from "./types";
@@ -20,6 +26,15 @@ export function StepBasicsGrid({
   onChange,
   onTouch,
 }: StepProps) {
+  const locale = useLocale() === "am" ? "am" : "en";
+  const selectedRegion = getEthiopiaRegion(values.regionSlug);
+  const cityOptions = selectedRegion?.cities ?? [];
+
+  const syncLocation = (regionSlug: string, citySlug: string) => {
+    const label = formatEthiopiaLocation(regionSlug, citySlug, locale);
+    if (label) onChange("location", label);
+  };
+
   return (
     <div className="grid gap-(--spacing-4) sm:grid-cols-2">
       <FormField id="category" label="Category" error={errors.category}>
@@ -58,11 +73,69 @@ export function StepBasicsGrid({
         onChange={(value) => onChange("quantity", value)}
         onTouch={() => onTouch("quantity")}
       />
+
+      <FormField id="regionSlug" label="Region" error={errors.regionSlug}>
+        <Select
+          value={values.regionSlug}
+          onValueChange={(value) => {
+            const next = String(value ?? "");
+            onChange("regionSlug", next);
+            onChange("citySlug", "");
+            syncLocation(next, "");
+            onTouch("regionSlug");
+          }}
+        >
+          <SelectTrigger
+            id="regionSlug"
+            aria-invalid={Boolean(errors.regionSlug)}
+            className="h-(--spacing-12) w-full rounded-xl border-border bg-card px-(--spacing-4) aria-invalid:border-warm aria-invalid:ring-warm/15"
+          >
+            <SelectValue placeholder="Select a region" />
+          </SelectTrigger>
+          <SelectContent>
+            {ETHIOPIA_REGIONS.map((region) => (
+              <SelectItem key={region.slug} value={region.slug}>
+                {locale === "am" ? region.nameAm : region.name}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+      </FormField>
+
+      <FormField id="citySlug" label="City (optional)" error={errors.citySlug}>
+        <Select
+          value={values.citySlug}
+          onValueChange={(value) => {
+            const next = String(value ?? "");
+            onChange("citySlug", next);
+            syncLocation(values.regionSlug, next);
+            onTouch("citySlug");
+          }}
+          disabled={!values.regionSlug}
+        >
+          <SelectTrigger
+            id="citySlug"
+            aria-invalid={Boolean(errors.citySlug)}
+            className="h-(--spacing-12) w-full rounded-xl border-border bg-card px-(--spacing-4) aria-invalid:border-warm aria-invalid:ring-warm/15"
+          >
+            <SelectValue placeholder={values.regionSlug ? "Select a city" : "Select a region first"} />
+          </SelectTrigger>
+          <SelectContent>
+            {cityOptions.map((city) => (
+              <SelectItem key={city.slug} value={city.slug}>
+                {locale === "am" ? city.nameAm : city.name}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+      </FormField>
+
       <TextField
         id="location"
-        label="Location"
+        label="Location label"
         value={values.location}
         error={errors.location}
+        hint="Auto-filled from region and city. You can adjust it."
         placeholder="e.g. Addis Ababa, Ethiopia"
         maxLength={LISTING_LIMITS.location}
         onChange={(value) => onChange("location", value)}

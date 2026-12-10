@@ -41,6 +41,8 @@ export function StepReview({
   const common: { label: string; value: ReactNode }[] = [
     { label: "Category", value: orDash(values.category) },
     { label: "Quantity", value: orDash(values.quantity) },
+    { label: "Region", value: orDash(values.regionSlug) },
+    { label: "City", value: orDash(values.citySlug) },
     { label: "Location", value: orDash(values.location) },
     {
       label: "Listing period",

@@ -71,6 +71,9 @@ function listingPayload(values: ListingFormValues) {
     .map((line) => line.trim())
     .filter(Boolean);
 
+  const regionSlug = values.regionSlug || null;
+  const citySlug = values.citySlug || null;
+
   return {
     type: values.type,
     title: values.title,
@@ -78,7 +81,9 @@ function listingPayload(values: ListingFormValues) {
     category: values.category,
     quantity: values.quantity,
     location: values.location,
-    countryCode: values.countryCode || null,
+    countryCode: "ET",
+    regionSlug,
+    citySlug,
     durationDays: values.durationDays,
     qualityStandard: wanted ? values.qualityStandard : null,
     deliveryTimeline: wanted ? values.deliveryTimeline : null,
@@ -133,7 +138,9 @@ async function syncListingExtras(
     select: { name: true },
   });
 
-  const countryCode = values.countryCode || null;
+  const countryCode = "ET";
+  const regionSlug = values.regionSlug || null;
+  const citySlug = values.citySlug || null;
 
   const searchText = buildListingSearchText({
     title: values.title,
@@ -155,7 +162,7 @@ async function syncListingExtras(
 
   await prisma.listing.update({
     where: { id: listingId },
-    data: { countryCode, searchText },
+    data: { countryCode, regionSlug, citySlug, searchText },
   });
 }
 
