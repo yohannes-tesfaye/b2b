@@ -72,6 +72,9 @@ export type ListingRow = {
   originCountry: string | null;
   deliveryOptions: string | null;
   technicalSpecs: string | null;
+  countryCode: string | null;
+  regionSlug: string | null;
+  citySlug: string | null;
   createdAt: Date;
   updatedAt: Date;
 };

@@ -14,6 +14,8 @@ export type ListingDraftValues = {
   category: string;
   quantity: string;
   location: string;
+  regionSlug: string;
+  citySlug: string;
   durationDays: string;
   qualityStandard: string;
   deliveryTimeline: string;
@@ -50,6 +52,8 @@ export function initialListingValues(
     category: listing?.category ?? "",
     quantity: listing?.quantity ?? "",
     location: listing?.location ?? "",
+    regionSlug: listing?.regionSlug ?? "",
+    citySlug: listing?.citySlug ?? "",
     durationDays: String(listing?.durationDays ?? 30),
     qualityStandard: listing?.qualityStandard ?? "",
     deliveryTimeline: listing?.deliveryTimeline ?? "",

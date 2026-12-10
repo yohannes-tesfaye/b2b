@@ -1,6 +1,7 @@
 ﻿import { z } from "zod";
 import { normalizeCountryCode } from "@/lib/countries";
 import { parseTagSlugs } from "@/lib/slug";
+import { ETHIOPIA_CITY_BY_SLUG, ETHIOPIA_REGION_BY_SLUG } from "@/lib/config/ethiopia-locations";
 
 const optionalText = (max: number) => z.string().trim().max(max).default("");
 
@@ -13,6 +14,8 @@ export const LISTING_LIMITS = {
   quantity: 60,
   location: 120,
   countryCode: 60,
+  regionSlug: 80,
+  citySlug: 80,
   tags: 300,
   maxTags: 8,
   durationMin: 1,
@@ -49,6 +52,8 @@ export const LISTING_FORM_FIELD_KEYS = [
   "quantity",
   "location",
   "countryCode",
+  "regionSlug",
+  "citySlug",
   "tags",
   "durationDays",
   "qualityStandard",
@@ -121,6 +126,22 @@ export const listingBaseSchema = z.object({
       .transform((value) => normalizeCountryCode(value) ?? "")
       .refine((value) => value === "" || /^[A-Z]{2}$/.test(value), {
         message: "Select a valid country.",
+      }),
+    regionSlug: z
+      .string()
+      .trim()
+      .max(LISTING_LIMITS.regionSlug)
+      .default("")
+      .refine((value) => value === "" || ETHIOPIA_REGION_BY_SLUG.has(value), {
+        message: "Select a valid region.",
+      }),
+    citySlug: z
+      .string()
+      .trim()
+      .max(LISTING_LIMITS.citySlug)
+      .default("")
+      .refine((value) => value === "" || ETHIOPIA_CITY_BY_SLUG.has(value), {
+        message: "Select a valid city.",
       }),
     tags: z
       .string()
@@ -252,6 +273,25 @@ function refineImages(values: ImageValues, ctx: z.RefinementCtx) {
 }
 
 export const listingSchema = listingBaseSchema.superRefine((values, ctx) => {
+  if (!values.regionSlug) {
+    ctx.addIssue({
+      code: "custom",
+      path: ["regionSlug"],
+      message: "Select a region.",
+    });
+  }
+
+  if (values.citySlug) {
+    const city = ETHIOPIA_CITY_BY_SLUG.get(values.citySlug);
+    if (city && values.regionSlug && city.regionSlug !== values.regionSlug) {
+      ctx.addIssue({
+        code: "custom",
+        path: ["citySlug"],
+        message: "Select a city in the chosen region.",
+      });
+    }
+  }
+
   refineImages(values, ctx);
   if (values.type === "wanted") {
     refineWanted(values, ctx);
@@ -262,15 +302,37 @@ export const listingSchema = listingBaseSchema.superRefine((values, ctx) => {
 
 export const listingTypeStepSchema = listingBaseSchema.pick({ type: true });
 
-export const listingBasicsStepSchema = listingBaseSchema.pick({
-  type: true,
-  title: true,
-  description: true,
-  category: true,
-  quantity: true,
-  location: true,
-  durationDays: true,
-});
+export const listingBasicsStepSchema = listingBaseSchema
+  .pick({
+    type: true,
+    title: true,
+    description: true,
+    category: true,
+    quantity: true,
+    location: true,
+    regionSlug: true,
+    citySlug: true,
+    durationDays: true,
+  })
+  .superRefine((values, ctx) => {
+    if (!values.regionSlug) {
+      ctx.addIssue({
+        code: "custom",
+        path: ["regionSlug"],
+        message: "Select a region.",
+      });
+    }
+    if (values.citySlug) {
+      const city = ETHIOPIA_CITY_BY_SLUG.get(values.citySlug);
+      if (city && values.regionSlug && city.regionSlug !== values.regionSlug) {
+        ctx.addIssue({
+          code: "custom",
+          path: ["citySlug"],
+          message: "Select a city in the chosen region.",
+        });
+      }
+    }
+  });
 
 export const listingDetailsStepSchema = listingBaseSchema
   .pick({
