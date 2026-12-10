@@ -23,6 +23,7 @@ export const FOOTER_COLUMNS: FooterColumn[] = [
     links: [
       { labelKey: "links.availableGoods", href: "/products?type=available" },
       { labelKey: "links.wantedGoods", href: "/products?type=wanted" },
+      { labelKey: "links.suppliers", href: "/regions" },
     ],
   },
   {

@@ -3,7 +3,8 @@ import ProductSectionSupplier from "@/components/shared/ProductSectionSupplier";
 import ProductSectionWanted from "@/components/shared/ProductSectionWanted";
 import LatestListings from "@/components/shared/LatestListings";
 import Reviews from "@/components/shared/Reviews";
-import SuppliersByRegion from "@/components/shared/SuppliersByRegion";
+import RegionSupplySection from "@/components/shared/RegionSupplySection";
+import RegionDemandSection from "@/components/shared/RegionDemandSection";
 import TrustedBy from "@/components/shared/TrustedBy";
 
 export const dynamic = "force-dynamic";
@@ -14,8 +15,9 @@ const Home = () => {
       <HeroSection />
       <ProductSectionSupplier />
       <LatestListings />
-      <SuppliersByRegion />
+      <RegionSupplySection />
       <ProductSectionWanted />
+      <RegionDemandSection />
       <TrustedBy />
       <Reviews />
     </div>
