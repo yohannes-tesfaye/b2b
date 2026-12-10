@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import type { ListingRow } from "@/types/listing";
 import { notFound } from "next/navigation";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { ArrowLeft, ChevronLeft, ChevronRight, Search } from "lucide-react";
@@ -185,7 +186,7 @@ export default async function RegionPage({
         <>
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-5 lg:grid-cols-3 xl:grid-cols-4">
             {items.map((listing) => (
-              <ProductCard key={listing.id} listing={listing as any} />
+              <ProductCard key={listing.id} listing={listing as unknown as ListingRow} />
             ))}
           </div>
 

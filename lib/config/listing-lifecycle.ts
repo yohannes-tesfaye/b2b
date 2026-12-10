@@ -33,5 +33,6 @@ export const SITE_SETTING_LISTING_RENEWAL_DAYS = "listingRenewalDays";
 
 /** Resolve renewal days. Per-tier override will plug in here later (tier -> days). */
 export function resolveListingRenewalDays(platformDays: number, _userTier?: string): number {
+  void _userTier;
   return platformDays;
 }

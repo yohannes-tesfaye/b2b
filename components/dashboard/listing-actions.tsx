@@ -23,7 +23,7 @@ type Props = {
   basePath: string;
 };
 
-export function ListingActions({ id, title, status, expiresAt, basePath }: Props) {
+export function ListingActions({ id, title: _title, status, expiresAt, basePath }: Props) {
   const router = useRouter();
   const t = useTranslations("listingLifecycle");
   const [isPending, startTransition] = useTransition();
