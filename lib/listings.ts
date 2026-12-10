@@ -29,6 +29,8 @@ export const LISTING_STATUS_META: Record<
   rejected: { label: "Rejected", variant: "destructive" },
   expired: { label: "Expired", variant: "outline" },
   closed: { label: "Closed", variant: "outline" },
+  sold: { label: "Sold", variant: "secondary" },
+  hidden: { label: "Hidden", variant: "outline" },
 };
 
 export const LISTING_STATUS_VALUES: ListingStatus[] = [
@@ -37,6 +39,8 @@ export const LISTING_STATUS_VALUES: ListingStatus[] = [
   "rejected",
   "expired",
   "closed",
+  "sold",
+  "hidden",
 ];
 
 export type CategoryOption = {

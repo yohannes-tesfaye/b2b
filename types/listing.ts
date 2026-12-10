@@ -5,7 +5,9 @@ export type ListingStatus =
   | "active"
   | "rejected"
   | "expired"
-  | "closed";
+  | "closed"
+  | "sold"
+  | "hidden";
 
 export type ListingOwnerSummary = {
   id: string;
