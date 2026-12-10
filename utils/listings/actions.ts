@@ -394,6 +394,84 @@ export async function closeListing(id: string): Promise<void> {
   revalidateListings(user.id, id);
 }
 
+export async function markListingSold(id: string): Promise<void> {
+  const user = await getCurrentUser();
+  if (!user) throw new Error("Unauthorized");
+
+  const listing = await prisma.listing.findFirst({
+    where: { id, userId: user.id },
+    select: { id: true, status: true },
+  });
+  if (!listing) throw new Error("Listing not found");
+  if (listing.status === "sold") return;
+
+  const result = await prisma.listing.updateMany({
+    where: { id, userId: user.id, status: { not: "sold" } },
+    data: { status: "sold" },
+  });
+  if (!result.count) throw new Error("Listing not found");
+
+  await prisma.listingStatusHistory.create({
+    data: {
+      listingId: id,
+      fromStatus: listing.status,
+      toStatus: "sold",
+      reason: "marked sold by owner",
+      changedById: user.id,
+    },
+  });
+
+  revalidateListings(user.id, id);
+}
+
+export async function reopenListing(id: string): Promise<void> {
+  const user = await getCurrentUser();
+  if (!user) throw new Error("Unauthorized");
+
+  const listing = await prisma.listing.findFirst({
+    where: { id, userId: user.id },
+    select: { id: true, status: true },
+  });
+  if (!listing) throw new Error("Listing not found");
+  if (listing.status !== "sold" && listing.status !== "hidden" && listing.status !== "closed") {
+    throw new Error("Only sold, hidden, or closed listings can be reopened");
+  }
+
+  const [requireApproval, renewalDays] = await Promise.all([
+    getRequireListingApproval(),
+    getListingRenewalDays(),
+  ]);
+  const status = initialListingStatus(requireApproval);
+
+  const result = await prisma.listing.updateMany({
+    where: { id, userId: user.id },
+    data: {
+      status,
+      rejectionReason: null,
+      expiresAt: addDays(new Date(), renewalDays),
+      reminderSentAt: null,
+      expiryNoticeSentAt: null,
+    },
+  });
+  if (!result.count) throw new Error("Listing not found");
+
+  await prisma.listingStatusHistory.create({
+    data: {
+      listingId: id,
+      fromStatus: listing.status,
+      toStatus: status,
+      reason: "reopened by owner",
+      changedById: user.id,
+    },
+  });
+
+  if (status === "active") {
+    await notifyFollowersOfListing(id);
+  }
+
+  revalidateListings(user.id, id);
+}
+
 export async function renewListing(id: string): Promise<void> {
   const user = await getCurrentUser();
   if (!user) throw new Error("Unauthorized");

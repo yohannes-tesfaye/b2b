@@ -61,5 +61,68 @@
     "save": "አስቀምጥ",
     "saved": "የእድሳት ጊዜ ተዘምኗል።",
     "error": "የእድሳት ጊዜን ማዘመን አልተቻለም።"
+  },
+  "listingLifecycle": {
+    "tabs": {
+      "all": "ሁሉም",
+      "active": "ንቁ",
+      "expiring": "በቅርቡ የሚያበቃ",
+      "expired": "ጊዜው ያለፈ",
+      "sold": "የተሸጠ",
+      "hidden": "የተደበቀ",
+      "pending": "በመጠባበቅ ላይ",
+      "rejected": "ውድቅ የተደረገ",
+      "closed": "የተዘጋ"
+    },
+    "actions": {
+      "renew": "አድስ",
+      "markSold": "እንደተሸጠ ምልክት አድርግ",
+      "reopen": "እንደገና ክፈት",
+      "close": "ዝርዝር ዝጋ",
+      "delete": "ሰርዝ",
+      "edit": "አርትዕ",
+      "view": "ይመልከቱ"
+    },
+    "confirm": {
+      "renewTitle": "ዝርዝሩ ይታደስ?",
+      "renewDesc": "ይህ የማብቂያ ጊዜውን ዳግም ያስጀምራል እና ዝርዝሩን እንደገና ያትማል።",
+      "renewConfirm": "ዝርዝር አድስ",
+      "soldTitle": "እንደተሸጠ ይምረጥ?",
+      "soldDesc": "ይህ ዝርዝሩን ከሕዝብ ገጾች ይደብቃል። በኋላ እንደገና መክፈት ይችላሉ።",
+      "soldConfirm": "እንደተሸጠ ምልክት አድርግ",
+      "reopenTitle": "ዝርዝሩ እንደገና ይከፈት?",
+      "reopenDesc": "ይህ ዝርዝሩን በአዲስ የማብቂያ ጊዜ እንደገና ያትማል።",
+      "reopenConfirm": "እንደገና ክፈት",
+      "closeTitle": "ዝርዝሩ ይዘጋ?",
+      "closeDesc": "ይህ ዝርዝሩን ከሕዝብ ገጾች ይደብቃል።",
+      "closeConfirm": "ዝርዝር ዝጋ",
+      "deleteTitle": "ዝርዝሩ ይሰረዝ?",
+      "deleteDesc": "ይህ ዝርዝሩን በቋሚነት ያስወግዳል።",
+      "deleteConfirm": "ዝርዝር ሰርዝ",
+      "cancel": "ሰርዝ"
+    },
+    "toast": {
+      "renewed": "ዝርዝሩ ታድሷል",
+      "sold": "ዝርዝሩ እንደተሸጠ ተምሯል",
+      "reopened": "ዝርዝሩ እንደገና ተከፍቷል",
+      "closed": "ዝርዝሩ ተዘግቷል",
+      "deleted": "ዝርዝሩ ተሰርዟል",
+      "failedRenew": "ዝርዝሩን ማደስ አልተቻለም",
+      "failedSold": "ዝርዝሩን እንደተሸጠ ምልክት ማድረግ አልተቻለም",
+      "failedReopen": "ዝርዝሩን እንደገና መክፈት አልተቻለም",
+      "failedClose": "ዝርዝሩን መዝጋት አልተቻለም",
+      "failedDelete": "ዝርዝሩን መሰረዝ አልተቻለም"
+    },
+    "banner": {
+      "expiringTitle": "በቅርቡ የሚያበቁ ዝርዝሮች",
+      "expiringBody": "{count, plural, one {# ዝርዝር በቅርቡ ያበቃል። ንቁ ሆኖ እንዲቆይ ያድሱት።} other {# ዝርዝሮች በቅርቡ ያበቃሉ። ንቁ ሆነው እንዲቆዩ ያድሷቸው።}}",
+      "expiredTitle": "ጊዜው ያለፈባቸው ዝርዝሮች",
+      "expiredBody": "{count, plural, one {# ዝርዝር ጊዜው አልፎበታል እና ለሕዝብ አይታይም።} other {# ዝርዝሮች ጊዜያቸው አልፎባቸዋል እና ለሕዝብ አይታዩም።}}",
+      "view": "ዝርዝሮችን ይመልከቱ"
+    },
+    "status": {
+      "sold": "የተሸጠ",
+      "hidden": "የተደበቀ"
+    }
   }
 }

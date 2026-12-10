@@ -61,5 +61,68 @@
     "save": "Save",
     "saved": "Renewal period updated.",
     "error": "Could not update renewal period."
+  },
+  "listingLifecycle": {
+    "tabs": {
+      "all": "All",
+      "active": "Active",
+      "expiring": "Expiring soon",
+      "expired": "Expired",
+      "sold": "Sold",
+      "hidden": "Hidden",
+      "pending": "Pending",
+      "rejected": "Rejected",
+      "closed": "Closed"
+    },
+    "actions": {
+      "renew": "Renew",
+      "markSold": "Mark as sold",
+      "reopen": "Reopen",
+      "close": "Close listing",
+      "delete": "Delete",
+      "edit": "Edit",
+      "view": "View"
+    },
+    "confirm": {
+      "renewTitle": "Renew listing?",
+      "renewDesc": "This will reset the expiry and republish the listing.",
+      "renewConfirm": "Renew listing",
+      "soldTitle": "Mark as sold?",
+      "soldDesc": "This hides the listing from public pages. You can reopen it later.",
+      "soldConfirm": "Mark as sold",
+      "reopenTitle": "Reopen listing?",
+      "reopenDesc": "This will republish the listing with a new expiry.",
+      "reopenConfirm": "Reopen listing",
+      "closeTitle": "Close listing?",
+      "closeDesc": "This will hide the listing from public pages.",
+      "closeConfirm": "Close listing",
+      "deleteTitle": "Delete listing?",
+      "deleteDesc": "This permanently removes the listing.",
+      "deleteConfirm": "Delete listing",
+      "cancel": "Cancel"
+    },
+    "toast": {
+      "renewed": "Listing renewed",
+      "sold": "Listing marked as sold",
+      "reopened": "Listing reopened",
+      "closed": "Listing closed",
+      "deleted": "Listing deleted",
+      "failedRenew": "Failed to renew listing",
+      "failedSold": "Failed to mark listing as sold",
+      "failedReopen": "Failed to reopen listing",
+      "failedClose": "Failed to close listing",
+      "failedDelete": "Failed to delete listing"
+    },
+    "banner": {
+      "expiringTitle": "Listings expiring soon",
+      "expiringBody": "{count, plural, one {# listing is expiring soon. Renew it to keep it live.} other {# listings are expiring soon. Renew them to keep them live.}}",
+      "expiredTitle": "Listings expired",
+      "expiredBody": "{count, plural, one {# listing has expired and is no longer public.} other {# listings have expired and are no longer public.}}",
+      "view": "View listings"
+    },
+    "status": {
+      "sold": "Sold",
+      "hidden": "Hidden"
+    }
   }
 }

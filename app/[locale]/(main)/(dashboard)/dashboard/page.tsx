@@ -29,6 +29,7 @@ import {
   isExpiringSoon,
   typeLabel,
 } from "@/lib/listings";
+import { getTranslations } from "next-intl/server";
 
 export default async function UserDashboardPage() {
   const user = await requireUser();
@@ -46,7 +47,9 @@ export default async function UserDashboardPage() {
     (listing) => effectiveStatus(listing) === "pending"
   ).length;
   const expiringSoon = listings.filter(isExpiringSoon).length;
+  const expiredCount = listings.filter((l) => effectiveStatus(l) === "expired").length;
   const recent = listings.slice(0, 5);
+  const tLife = await getTranslations("listingLifecycle");
 
   const stats = [
     {
@@ -78,7 +81,7 @@ export default async function UserDashboardPage() {
       value: expiringSoon,
       icon: CalendarClock,
       hint: "Active and ending in 7 days",
-      href: `${base}/listings?status=active`,
+      href: `${base}/listings?status=expiring`,
       highlight: false,
     },
   ];
@@ -118,6 +121,37 @@ export default async function UserDashboardPage() {
           </Button>
         </div>
       </div>
+
+      {(expiringSoon > 0 || expiredCount > 0) && (
+        <div className="grid gap-3 sm:grid-cols-2">
+          {expiringSoon > 0 && (
+            <Card className="border-amber-300/60 bg-amber-50/40 dark:bg-amber-950/10">
+              <CardContent className="flex items-start justify-between gap-3 p-4">
+                <div className="space-y-1">
+                  <p className="text-sm font-medium">{tLife("banner.expiringTitle")}</p>
+                  <p className="text-xs text-muted-foreground">{tLife("banner.expiringBody", { count: expiringSoon })}</p>
+                </div>
+                <Button size="sm" variant="outline" render={<Link href={`${base}/listings?status=expiring`} />} nativeButton={false}>
+                  {tLife("banner.view")}
+                </Button>
+              </CardContent>
+            </Card>
+          )}
+          {expiredCount > 0 && (
+            <Card className="border-destructive/30">
+              <CardContent className="flex items-start justify-between gap-3 p-4">
+                <div className="space-y-1">
+                  <p className="text-sm font-medium">{tLife("banner.expiredTitle")}</p>
+                  <p className="text-xs text-muted-foreground">{tLife("banner.expiredBody", { count: expiredCount })}</p>
+                </div>
+                <Button size="sm" variant="outline" render={<Link href={`${base}/listings?status=expired`} />} nativeButton={false}>
+                  {tLife("banner.view")}
+                </Button>
+              </CardContent>
+            </Card>
+          )}
+        </div>
+      )}
 
       {!profileComplete ? (
         <Card className="border-primary/30">

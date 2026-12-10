@@ -1,7 +1,7 @@
 import { Link } from "@/i18n/navigation";
 import { Plus } from "lucide-react";
 import { prisma } from "@/lib/prisma";
-import { effectiveStatus } from "@/lib/listings";
+import { effectiveStatus, isExpiringSoon } from "@/lib/listings";
 import { requireUser } from "@/lib/dashboard-access";
 import { Button } from "@/components/ui/button";
 import { RoleBadges } from "@/components/dashboard/role-badges";
@@ -13,7 +13,7 @@ type SearchParams = Promise<{
   type?: string;
 }>;
 
-const ALLOWED_STATUSES = ["pending", "active", "rejected", "expired", "closed"];
+const ALLOWED_STATUSES = ["pending", "active", "expiring", "rejected", "expired", "closed", "sold", "hidden"];
 const ALLOWED_TYPES = ["wanted", "available"];
 
 export default async function ListingsPage({
@@ -37,8 +37,9 @@ export default async function ListingsPage({
 
   const filtered = listings.filter((listing) => {
     if (type !== "all" && listing.type !== type) return false;
-    if (status !== "all" && effectiveStatus(listing) !== status) return false;
-    return true;
+    if (status === "all") return true;
+    if (status === "expiring") return isExpiringSoon(listing);
+    return effectiveStatus(listing) === status;
   });
 
   return (

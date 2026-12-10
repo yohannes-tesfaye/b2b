@@ -1,26 +1,25 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { Link, usePathname } from "@/i18n/navigation";
+import { usePathname } from "next/navigation";
 import { useRouter } from "@/hooks/use-router";
+import { useTranslations } from "next-intl";
 import { toast } from "sonner";
-import { MoreHorizontal, Package } from "lucide-react";
-import { Badge } from "@/components/ui/badge";
+import {
+  ArrowDown,
+  ArrowUp,
+  ArrowUpDown,
+  Eye,
+  MoreHorizontal,
+  Pencil,
+  RefreshCcw,
+  Trash2,
+  XCircle,
+  BadgeCheck,
+  RotateCcw,
+} from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent } from "@/components/ui/card";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
+import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import {
   Table,
@@ -31,6 +30,16 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import { Card, CardContent } from "@/components/ui/card";
+import { Link } from "@/i18n/navigation";
+import { ListingStatusBadge } from "@/components/dashboard/listing-status-badge";
+import {
   AlertDialog,
   AlertDialogAction,
   AlertDialogCancel,
@@ -38,20 +47,26 @@ import {
   AlertDialogPopup,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
-import { ListingStatusBadge } from "@/components/dashboard/listing-status-badge";
 import {
   categoryLabel,
-  daysLeftLabel,
+  daysLeft,
   effectiveStatus,
   formatListingDate,
+  isExpiringSoon,
   typeLabel,
 } from "@/lib/listings";
-import type { ListingRow } from "@/types/listing";
 import {
   closeListing,
   deleteListing,
+  markListingSold,
   renewListing,
+  reopenListing,
 } from "@/utils/listings/actions";
+import type { ListingRow } from "@/types/listing";
+
+type SortKey = "title" | "type" | "category" | "status" | "posted" | "daysLeft";
+type SortDir = "asc" | "desc";
+type ConfirmKind = "close" | "delete" | "renew" | "sold" | "reopen";
 
 type Props = {
   listings: ListingRow[];
@@ -60,24 +75,29 @@ type Props = {
   basePath: string;
 };
 
-type ConfirmAction =
-  | { kind: "close" | "delete" | "renew"; listing: ListingRow }
-  | null;
-
-const STATUS_TABS = [
-  { value: "all", label: "All" },
-  { value: "pending", label: "Pending" },
-  { value: "active", label: "Active" },
-  { value: "rejected", label: "Rejected" },
-  { value: "expired", label: "Expired" },
-  { value: "closed", label: "Closed" },
-];
+type ConfirmAction = {
+  kind: ConfirmKind;
+  listing: ListingRow;
+} | null;
 
 export function ListingsTable({ listings, status, type, basePath }: Props) {
   const router = useRouter();
   const pathname = usePathname();
+  const t = useTranslations("listingLifecycle");
   const [isPending, startTransition] = useTransition();
   const [confirm, setConfirm] = useState<ConfirmAction>(null);
+
+  const tabs = [
+    { value: "all", label: t("tabs.all") },
+    { value: "active", label: t("tabs.active") },
+    { value: "expiring", label: t("tabs.expiring") },
+    { value: "expired", label: t("tabs.expired") },
+    { value: "sold", label: t("tabs.sold") },
+    { value: "hidden", label: t("tabs.hidden") },
+    { value: "pending", label: t("tabs.pending") },
+    { value: "rejected", label: t("tabs.rejected") },
+    { value: "closed", label: t("tabs.closed") },
+  ];
 
   const update = (patch: { status?: string; type?: string }) => {
     const nextStatus = patch.status ?? status;
@@ -89,11 +109,7 @@ export function ListingsTable({ listings, status, type, basePath }: Props) {
     router.replace(query ? `${pathname}?${query}` : pathname);
   };
 
-  const run = (
-    action: () => Promise<void>,
-    successMessage: string,
-    errorMessage: string
-  ) => {
+  const run = (action: () => Promise<void>, successMessage: string, errorMessage: string) => {
     startTransition(async () => {
       try {
         await action();
@@ -110,397 +126,336 @@ export function ListingsTable({ listings, status, type, basePath }: Props) {
     const { kind, listing } = confirm;
     setConfirm(null);
 
-    if (kind === "close") {
-      run(
-        () => closeListing(listing.id),
-        "Listing closed",
-        "Failed to close listing"
-      );
-    } else if (kind === "delete") {
-      run(
-        () => deleteListing(listing.id),
-        "Listing deleted",
-        "Failed to delete listing"
-      );
-    } else {
-      run(
-        () => renewListing(listing.id),
-        "Listing renewed",
-        "Failed to renew listing"
-      );
-    }
+    if (kind === "close") run(() => closeListing(listing.id), t("toast.closed"), t("toast.failedClose"));
+    else if (kind === "delete") run(() => deleteListing(listing.id), t("toast.deleted"), t("toast.failedDelete"));
+    else if (kind === "renew") run(() => renewListing(listing.id), t("toast.renewed"), t("toast.failedRenew"));
+    else if (kind === "sold") run(() => markListingSold(listing.id), t("toast.sold"), t("toast.failedSold"));
+    else if (kind === "reopen") run(() => reopenListing(listing.id), t("toast.reopened"), t("toast.failedReopen"));
   };
 
   const hasFilters = status !== "all" || type !== "all";
 
-  const confirmCopy = (() => {
-    if (!confirm) return null;
-    const { kind, listing } = confirm;
-    if (kind === "close") {
-      return {
-        title: `Close "${listing.title}"?`,
-        description:
-          "It will no longer be visible to buyers or suppliers. You can post it again later.",
-        action: "Close listing",
-      };
-    }
-    if (kind === "delete") {
-      return {
-        title: `Delete "${listing.title}"?`,
-        description: "This permanently removes the listing. This cannot be undone.",
-        action: "Delete listing",
-      };
-    }
-    return {
-      title: `Renew "${listing.title}"?`,
-      description: `It will go live again for another ${listing.durationDays} days.`,
-      action: "Renew listing",
-    };
-  })();
+  const confirmCopy = {
+    close: { title: t("confirm.closeTitle"), description: t("confirm.closeDesc"), confirmLabel: t("confirm.closeConfirm"), tone: "danger" as const },
+    delete: { title: t("confirm.deleteTitle"), description: t("confirm.deleteDesc"), confirmLabel: t("confirm.deleteConfirm"), tone: "danger" as const },
+    renew: { title: t("confirm.renewTitle"), description: t("confirm.renewDesc"), confirmLabel: t("confirm.renewConfirm"), tone: "default" as const },
+    sold: { title: t("confirm.soldTitle"), description: t("confirm.soldDesc"), confirmLabel: t("confirm.soldConfirm"), tone: "default" as const },
+    reopen: { title: t("confirm.reopenTitle"), description: t("confirm.reopenDesc"), confirmLabel: t("confirm.reopenConfirm"), tone: "default" as const },
+  };
 
   return (
-    <div className="space-y-4">
-      <div className="flex flex-col gap-3 rounded-xl border bg-card p-3">
-        <Tabs value={status} onValueChange={(value) => update({ status: String(value) })}>
-          <TabsList className="w-full justify-start overflow-x-auto sm:w-auto">
-            {STATUS_TABS.map((tab) => (
-              <TabsTrigger key={tab.value} value={tab.value} className="px-2.5">
-                {tab.label}
-              </TabsTrigger>
+    <Card className="min-w-0">
+      <CardContent className="min-w-0 space-y-4 p-4 sm:p-6">
+        <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+          <Tabs value={status} onValueChange={(value) => update({ status: String(value) })} className="min-w-0">
+            <TabsList className="flex w-full justify-start overflow-x-auto sm:w-auto">
+              {tabs.map((tab) => (
+                <TabsTrigger key={tab.value} value={tab.value} className="px-2.5">
+                  {tab.label}
+                </TabsTrigger>
+              ))}
+            </TabsList>
+          </Tabs>
+
+          <div className="flex gap-2">
+            {(["all", "wanted", "available"] as const).map((value) => (
+              <Button
+                key={value}
+                size="sm"
+                variant={type === value ? "secondary" : "ghost"}
+                onClick={() => update({ type: value })}
+              >
+                {value === "all" ? t("tabs.all") : value === "wanted" ? "Wanted" : "Available"}
+              </Button>
             ))}
-          </TabsList>
-        </Tabs>
-
-        <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-          <p className="text-sm text-muted-foreground">
-            {listings.length} listing{listings.length === 1 ? "" : "s"}
-          </p>
-          <Select value={type} onValueChange={(value) => value && update({ type: value })}>
-            <SelectTrigger className="w-full sm:w-40" aria-label="Filter by listing type">
-              <SelectValue placeholder="Type" />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="all">All types</SelectItem>
-              <SelectItem value="wanted">Wanted</SelectItem>
-              <SelectItem value="available">Available</SelectItem>
-            </SelectContent>
-          </Select>
+          </div>
         </div>
-      </div>
 
-      {listings.length ? (
-        <>
-          <div className="hidden rounded-xl border md:block">
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead>Title</TableHead>
-                  <TableHead>Type</TableHead>
-                  <TableHead>Category</TableHead>
-                  <TableHead>Status</TableHead>
-                  <TableHead>Posted</TableHead>
-                  <TableHead>Days left</TableHead>
-                  <TableHead className="text-right">Actions</TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {listings.map((listing) => (
-                  <TableRow key={listing.id} className="cursor-pointer" onClick={() => router.push(`${basePath}/${listing.id}`)}>
-                    <TableCell className="max-w-64">
-                      <Link
-                        href={`${basePath}/${listing.id}`}
-                        onClick={(event) => event.stopPropagation()}
-                        className="block truncate font-medium hover:underline"
-                      >
+        {listings.length === 0 ? (
+          <div className="rounded-lg border border-dashed py-10 text-center text-sm text-muted-foreground">
+            {hasFilters ? "No listings match this filter." : "No listings yet."}{" "}
+            {!hasFilters && (
+              <Link href={`${basePath}/new`} className="text-foreground underline underline-offset-4">
+                Post your first listing
+              </Link>
+            )}
+          </div>
+        ) : (
+          <div className="space-y-3 md:hidden">
+            {listings.map((listing) => {
+              const effective = effectiveStatus(listing);
+              const days = daysLeft(listing.expiresAt);
+              const expiringSoon = isExpiringSoon(listing);
+              const canRenew = effective === "expired" || expiringSoon;
+              const canMarkSold = effective === "active" || effective === "expired";
+              const canReopen = effective === "sold" || effective === "hidden" || effective === "closed";
+
+              return (
+                <div key={listing.id} className="rounded-lg border bg-card p-4">
+                  <div className="flex items-start justify-between gap-3">
+                    <div className="min-w-0 space-y-1">
+                      <Link href={`${basePath}/${listing.id}`} className="block truncate font-medium hover:underline">
                         {listing.title}
                       </Link>
-                      <span className="block truncate text-xs text-muted-foreground">
-                        {listing.location}
-                      </span>
-                    </TableCell>
-                    <TableCell>
-                      <Badge variant={listing.type === "wanted" ? "secondary" : "outline"}>
-                        {typeLabel(listing.type)}
-                      </Badge>
-                    </TableCell>
-                    <TableCell>{categoryLabel(listing.category)}</TableCell>
-                    <TableCell>
-                      <ListingStatusBadge
-                        status={listing.status}
-                        expiresAt={listing.expiresAt}
-                      />
-                    </TableCell>
-                    <TableCell>{formatListingDate(listing.createdAt)}</TableCell>
-                    <TableCell>
-                      <span
-                        className={
-                          effectiveStatus(listing) === "expired"
-                            ? "text-destructive"
-                            : "text-muted-foreground"
-                        }
-                      >
-                        {daysLeftLabel(listing.expiresAt)}
-                      </span>
-                    </TableCell>
-                    <TableCell onClick={(event) => event.stopPropagation()}>
-                      <RowActions
-                        listing={listing}
-                        isPending={isPending}
-                        basePath={basePath}
-                        onConfirm={setConfirm}
-                      />
-                    </TableCell>
-                  </TableRow>
-                ))}
-              </TableBody>
-            </Table>
-          </div>
-
-          <div className="space-y-3 md:hidden">
-            {listings.map((listing) => (
-              <Card
-                key={listing.id}
-                className="cursor-pointer"
-                onClick={() => router.push(`${basePath}/${listing.id}`)}
-              >
-                <CardContent className="space-y-3">
-                  <div className="flex items-start gap-3">
-                    <div className="min-w-0 flex-1">
-                      <p className="truncate text-sm font-medium">
-                        {listing.title}
-                      </p>
-                      <p className="truncate text-xs text-muted-foreground">
-                        {listing.location}
+                      <p className="text-xs text-muted-foreground">
+                        {typeLabel(listing.type)} · {categoryLabel(listing.category)}
                       </p>
                     </div>
-                    <div onClick={(event) => event.stopPropagation()}>
-                      <MobileRowActions
-                        listing={listing}
-                        isPending={isPending}
-                        basePath={basePath}
-                        onConfirm={setConfirm}
-                      />
-                    </div>
-                  </div>
-
-                  <div className="flex flex-wrap items-center gap-1.5">
-                    <ListingStatusBadge
-                      status={listing.status}
-                      expiresAt={listing.expiresAt}
+                    <RowActions
+                      t={t}
+                      listing={listing}
+                      basePath={basePath}
+                      isPending={isPending}
+                      effective={effective}
+                      canRenew={canRenew}
+                      canMarkSold={canMarkSold}
+                      canReopen={canReopen}
+                      onAction={(kind) => setConfirm({ kind, listing })}
                     />
-                    <Badge variant={listing.type === "wanted" ? "secondary" : "outline"}>
-                      {typeLabel(listing.type)}
-                    </Badge>
-                    <Badge variant="outline">
-                      {categoryLabel(listing.category)}
-                    </Badge>
                   </div>
 
-                  <div className="text-xs text-muted-foreground">
-                    {formatListingDate(listing.createdAt)} ·{" "}
-                    {daysLeftLabel(listing.expiresAt)}
+                  <div className="mt-3 flex flex-wrap items-center gap-2">
+                    <ListingStatusBadge status={listing.status} expiresAt={listing.expiresAt} />
+                    <Badge variant="outline" className="capitalize">{typeLabel(listing.type)}</Badge>
                   </div>
-                </CardContent>
-              </Card>
-            ))}
+
+                  <dl className="mt-4 grid grid-cols-2 gap-3 text-sm">
+                    <div className="space-y-1">
+                      <dt className="text-xs text-muted-foreground">Posted</dt>
+                      <dd>{formatListingDate(listing.createdAt)}</dd>
+                    </div>
+                    <div className="space-y-1">
+                      <dt className="text-xs text-muted-foreground">Days left</dt>
+                      <dd>
+                        {days === null ? "—" : days < 0 ? <span className="text-muted-foreground">Expired</span> : <span className={expiringSoon ? "font-medium text-amber-600" : undefined}>{days}d</span>}
+                      </dd>
+                    </div>
+                  </dl>
+                </div>
+              );
+            })}
           </div>
-        </>
-      ) : (
-        <div className="rounded-xl border p-6">
-          <EmptyState hasFilters={hasFilters} basePath={basePath} />
-        </div>
-      )}
+        )}
 
-      <AlertDialog open={Boolean(confirm)} onOpenChange={(open) => !open && setConfirm(null)}>
+        {listings.length > 0 && (
+          <div className="hidden min-w-0 overflow-x-auto md:block">
+            <ListingsTableDesktop
+              listings={listings}
+              basePath={basePath}
+              isPending={isPending}
+              t={t}
+              onAction={(kind, listing) => setConfirm({ kind, listing })}
+            />
+          </div>
+        )}
+      </CardContent>
+
+      <AlertDialog open={!!confirm} onOpenChange={(open) => { if (!open) setConfirm(null); }}>
         <AlertDialogPopup>
-          {confirmCopy ? (
-            <>
-              <AlertDialogTitle>{confirmCopy.title}</AlertDialogTitle>
-              <AlertDialogDescription>
-                {confirmCopy.description}
-              </AlertDialogDescription>
-            </>
-          ) : null}
-          <div className="flex justify-end gap-2">
-            <AlertDialogCancel disabled={isPending}>Cancel</AlertDialogCancel>
-            <AlertDialogAction onClick={handleConfirm} disabled={isPending}>
-              {confirmCopy?.action}
+          <div className="space-y-2">
+            <AlertDialogTitle>{confirm ? confirmCopy[confirm.kind].title : ""}</AlertDialogTitle>
+            <AlertDialogDescription>{confirm ? confirmCopy[confirm.kind].description : ""}</AlertDialogDescription>
+          </div>
+          <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+            <AlertDialogCancel>{t("confirm.cancel")}</AlertDialogCancel>
+            <AlertDialogAction
+              className={confirm?.kind === "delete" || confirm?.kind === "close" ? "bg-destructive text-destructive-foreground hover:bg-destructive/90" : ""}
+              disabled={isPending}
+              onClick={handleConfirm}
+            >
+              {confirm ? confirmCopy[confirm.kind].confirmLabel : "Confirm"}
             </AlertDialogAction>
           </div>
         </AlertDialogPopup>
       </AlertDialog>
-    </div>
+    </Card>
+  );
+}
+
+function ListingsTableDesktop({
+  listings,
+  basePath,
+  isPending,
+  t,
+  onAction,
+}: {
+  listings: ListingRow[];
+  basePath: string;
+  isPending: boolean;
+  t: ReturnType<typeof useTranslations>;
+  onAction: (kind: ConfirmKind, listing: ListingRow) => void;
+}) {
+  const [sortKey, setSortKey] = useState<SortKey>("posted");
+  const [sortDir, setSortDir] = useState<SortDir>("desc");
+
+  const toggleSort = (key: SortKey) => {
+    if (sortKey === key) setSortDir((d) => (d === "asc" ? "desc" : "asc"));
+    else { setSortKey(key); setSortDir(key === "posted" ? "desc" : "asc"); }
+  };
+
+  const sorted = [...listings].sort((a, b) => {
+    const dir = sortDir === "asc" ? 1 : -1;
+    const av = sortValue(a, sortKey);
+    const bv = sortValue(b, sortKey);
+    if (typeof av === "string" && typeof bv === "string") return dir * av.localeCompare(bv);
+    return dir * ((av as number) - (bv as number));
+  });
+
+  return (
+    <Table>
+      <TableHeader>
+        <TableRow>
+          <SortableHead label="Title" active={sortKey === "title"} dir={sortDir} onClick={() => toggleSort("title")} />
+          <SortableHead label="Type" active={sortKey === "type"} dir={sortDir} onClick={() => toggleSort("type")} />
+          <SortableHead label="Category" active={sortKey === "category"} dir={sortDir} onClick={() => toggleSort("category")} />
+          <SortableHead label="Status" active={sortKey === "status"} dir={sortDir} onClick={() => toggleSort("status")} />
+          <SortableHead label="Posted" active={sortKey === "posted"} dir={sortDir} onClick={() => toggleSort("posted")} />
+          <SortableHead label="Days left" active={sortKey === "daysLeft"} dir={sortDir} onClick={() => toggleSort("daysLeft")} />
+          <TableHead className="text-right">Actions</TableHead>
+        </TableRow>
+      </TableHeader>
+      <TableBody>
+        {sorted.map((listing) => {
+          const effective = effectiveStatus(listing);
+          const days = daysLeft(listing.expiresAt);
+          const expiringSoon = isExpiringSoon(listing);
+          const canRenew = effective === "expired" || expiringSoon;
+          const canMarkSold = effective === "active" || effective === "expired";
+          const canReopen = effective === "sold" || effective === "hidden" || effective === "closed";
+          return (
+            <TableRow key={listing.id}>
+              <TableCell className="max-w-[280px] font-medium">
+                <Link href={`${basePath}/${listing.id}`} className="block truncate hover:underline">{listing.title}</Link>
+              </TableCell>
+              <TableCell>
+                <Badge variant="outline" className="capitalize">{typeLabel(listing.type)}</Badge>
+              </TableCell>
+              <TableCell className="text-muted-foreground">{categoryLabel(listing.category)}</TableCell>
+              <TableCell>
+                <ListingStatusBadge status={listing.status} expiresAt={listing.expiresAt} />
+              </TableCell>
+              <TableCell className="text-muted-foreground">{formatListingDate(listing.createdAt)}</TableCell>
+              <TableCell>
+                {days === null ? <span className="text-muted-foreground">—</span> : days < 0 ? <span className="text-muted-foreground">Expired</span> : <span className={expiringSoon ? "font-medium text-amber-600" : "text-muted-foreground"}>{days}d</span>}
+              </TableCell>
+              <TableCell className="text-right">
+                <RowActions
+                  t={t}
+                  listing={listing}
+                  basePath={basePath}
+                  isPending={isPending}
+                  effective={effective}
+                  canRenew={canRenew}
+                  canMarkSold={canMarkSold}
+                  canReopen={canReopen}
+                  onAction={(kind) => onAction(kind, listing)}
+                />
+              </TableCell>
+            </TableRow>
+          );
+        })}
+      </TableBody>
+    </Table>
   );
 }
 
 function RowActions({
+  t,
   listing,
-  isPending,
   basePath,
-  onConfirm,
+  isPending,
+  effective,
+  canRenew,
+  canMarkSold,
+  canReopen,
+  onAction,
 }: {
+  t: ReturnType<typeof useTranslations>;
   listing: ListingRow;
-  isPending: boolean;
   basePath: string;
-  onConfirm: (action: NonNullable<ConfirmAction>) => void;
+  isPending: boolean;
+  effective: string;
+  canRenew: boolean;
+  canMarkSold: boolean;
+  canReopen: boolean;
+  onAction: (kind: ConfirmKind) => void;
 }) {
   return (
-    <div className="flex flex-wrap items-center justify-end gap-1">
-      <Button
-        render={<Link href={`/products/${listing.id}`} />}
-        size="xs"
-        variant="ghost"
-        nativeButton={false}
-      >
-        View live
-      </Button>
-      <Button
-        render={<Link href={`${basePath}/${listing.id}/edit`} />}
-        size="xs"
-        variant="ghost"
-        nativeButton={false}
-      >
-        Edit
-      </Button>
-      {effectiveStatus(listing) === "expired" ? (
-        <Button
-          size="xs"
-          variant="outline"
-          disabled={isPending}
-          onClick={() => onConfirm({ kind: "renew", listing })}
-        >
-          Renew
-        </Button>
-      ) : null}
-      {effectiveStatus(listing) !== "closed" ? (
-        <Button
-          size="xs"
-          variant="outline"
-          disabled={isPending}
-          onClick={() => onConfirm({ kind: "close", listing })}
-        >
-          Close
-        </Button>
-      ) : null}
-      <Button
-        size="xs"
-        variant="ghost"
-        className="text-destructive"
-        disabled={isPending}
-        onClick={() => onConfirm({ kind: "delete", listing })}
-      >
-        Delete
-      </Button>
-    </div>
+    <DropdownMenu>
+      <DropdownMenuTrigger render={<Button variant="ghost" size="icon" aria-label="Listing actions" disabled={isPending} />}>
+        <MoreHorizontal />
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align="end" className="w-44">
+        <DropdownMenuItem render={<Link href={`${basePath}/${listing.id}`} />}>
+          <Eye />
+          {t("actions.view")}
+        </DropdownMenuItem>
+        <DropdownMenuItem render={<Link href={`${basePath}/${listing.id}/edit`} />}>
+          <Pencil />
+          {t("actions.edit")}
+        </DropdownMenuItem>
+        {canRenew ? (
+          <DropdownMenuItem onClick={() => onAction("renew")}>
+            <RefreshCcw />
+            {t("actions.renew")}
+          </DropdownMenuItem>
+        ) : null}
+        {canMarkSold ? (
+          <DropdownMenuItem onClick={() => onAction("sold")}>
+            <BadgeCheck />
+            {t("actions.markSold")}
+          </DropdownMenuItem>
+        ) : null}
+        {canReopen ? (
+          <DropdownMenuItem onClick={() => onAction("reopen")}>
+            <RotateCcw />
+            {t("actions.reopen")}
+          </DropdownMenuItem>
+        ) : null}
+        {effective !== "closed" && effective !== "sold" && effective !== "hidden" ? (
+          <>
+            <DropdownMenuSeparator />
+            <DropdownMenuItem variant="destructive" onClick={() => onAction("close")}>
+              <XCircle />
+              {t("actions.close")}
+            </DropdownMenuItem>
+          </>
+        ) : null}
+        <DropdownMenuSeparator />
+        <DropdownMenuItem variant="destructive" onClick={() => onAction("delete")}>
+          <Trash2 />
+          {t("actions.delete")}
+        </DropdownMenuItem>
+      </DropdownMenuContent>
+    </DropdownMenu>
   );
 }
 
-function MobileRowActions({
-  listing,
-  isPending,
-  basePath,
-  onConfirm,
-}: {
-  listing: ListingRow;
-  isPending: boolean;
-  basePath: string;
-  onConfirm: (action: NonNullable<ConfirmAction>) => void;
-}) {
-  return (
-    <div
-      className="flex flex-wrap items-center justify-end gap-1"
-      onClick={(event) => event.stopPropagation()}
-    >
-      <Button
-        render={<Link href={`/products/${listing.id}`} />}
-        size="xs"
-        variant="ghost"
-        nativeButton={false}
-      >
-        View live
-      </Button>
-      <Button
-        render={<Link href={`${basePath}/${listing.id}/edit`} />}
-        size="xs"
-        variant="ghost"
-        nativeButton={false}
-      >
-        Edit
-      </Button>
-      <DropdownMenu>
-        <DropdownMenuTrigger
-          render={
-            <Button
-              variant="ghost"
-              size="icon-sm"
-              aria-label={`More actions for ${listing.title}`}
-            />
-          }
-        >
-          <MoreHorizontal />
-        </DropdownMenuTrigger>
-        <DropdownMenuContent align="end" className="w-40">
-          <DropdownMenuItem render={<Link href={`/products/${listing.id}`} />}>
-            View live
-          </DropdownMenuItem>
-          {effectiveStatus(listing) === "expired" ? (
-            <DropdownMenuItem
-              disabled={isPending}
-              onClick={() => onConfirm({ kind: "renew", listing })}
-            >
-              Renew
-            </DropdownMenuItem>
-          ) : null}
-          {effectiveStatus(listing) !== "closed" ? (
-            <DropdownMenuItem
-              disabled={isPending}
-              onClick={() => onConfirm({ kind: "close", listing })}
-            >
-              Close
-            </DropdownMenuItem>
-          ) : null}
-          <DropdownMenuItem
-            variant="destructive"
-            disabled={isPending}
-            onClick={() => onConfirm({ kind: "delete", listing })}
-          >
-            Delete
-          </DropdownMenuItem>
-        </DropdownMenuContent>
-      </DropdownMenu>
-    </div>
-  );
+function sortValue(listing: ListingRow, key: SortKey): string | number {
+  switch (key) {
+    case "title":
+      return listing.title.toLowerCase();
+    case "type":
+      return typeLabel(listing.type).toLowerCase();
+    case "category":
+      return categoryLabel(listing.category).toLowerCase();
+    case "status":
+      return effectiveStatus(listing);
+    case "posted":
+      return new Date(listing.createdAt).getTime();
+    case "daysLeft":
+      return daysLeft(listing.expiresAt) ?? Number.NEGATIVE_INFINITY;
+  }
 }
 
-function EmptyState({
-  hasFilters,
-  basePath,
-}: {
-  hasFilters: boolean;
-  basePath: string;
-}) {
+function SortableHead({ label, active, dir, onClick }: { label: string; active: boolean; dir: SortDir; onClick: () => void }) {
+  const Icon = !active ? ArrowUpDown : dir === "asc" ? ArrowUp : ArrowDown;
   return (
-    <div className="flex flex-col items-center justify-center gap-2 py-6 text-center">
-      <div className="rounded-full bg-muted p-2 text-muted-foreground">
-        <Package className="size-5" aria-hidden="true" />
-      </div>
-      <p className="text-sm font-medium">
-        {hasFilters ? "No listings match these filters." : "No listings yet"}
-      </p>
-      <p className="text-xs text-muted-foreground">
-        {hasFilters
-          ? "Try a different status or type."
-          : "Create your first wanted or available listing to get started."}
-      </p>
-      {hasFilters ? (
-        <Button render={<Link href={basePath} />} variant="outline" size="sm" nativeButton={false}>
-          Clear filters
-        </Button>
-      ) : (
-        <Button render={<Link href={`${basePath}/new`} />} size="sm" nativeButton={false}>
-          Post new listing
-        </Button>
-      )}
-    </div>
+    <TableHead>
+      <button type="button" onClick={onClick} className="inline-flex items-center gap-1 hover:text-foreground">
+        {label}
+        <Icon className={`size-3.5 ${active ? "text-foreground" : "text-muted-foreground/60"}`} />
+      </button>
+    </TableHead>
   );
 }
