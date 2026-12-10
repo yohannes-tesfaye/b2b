@@ -1,6 +1,10 @@
+import { existsSync } from "node:fs";
+import path from "node:path";
+import Image from "next/image";
 import { getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
 import { cn } from "cn";
+import { AUTH_FOOTER_LINKS } from "@/lib/config/links";
 import {
   Globe2,
   ArrowLeft,
@@ -40,6 +44,7 @@ export default async function AuthSplitLayout({
   children,
 }: AuthSplitLayoutProps) {
   const t = await getTranslations("auth");
+  const translate = t as unknown as (key: string) => string;
 
   const isSignIn = mode === "sign-in";
   const switchHref = isSignIn ? "/sign-up" : "/log-in";
@@ -63,6 +68,13 @@ export default async function AuthSplitLayout({
     { icon: MapPin, text: t("statAcrossEthiopia") },
   ];
   const panelHeadline = t(isSignIn ? "signInPanelHeadline" : "signUpPanelHeadline");
+  const imageFile = isSignIn ? "signin.jpg" : "signup.jpg";
+  const imagePath = path.join(process.cwd(), "public", "images", "auth", imageFile);
+  const hasImage = existsSync(imagePath);
+  const imageAlt = t(isSignIn ? "imageAltSignIn" : "imageAltSignUp");
+  const gradientClass = isSignIn
+    ? "bg-gradient-to-br from-emerald-700 to-teal-800"
+    : "bg-gradient-to-br from-amber-500 to-orange-600";
 
   return (
     <main className="flex min-h-[calc(100vh-2.5rem)] items-center justify-center bg-background px-4 py-8 sm:px-6 sm:py-12">
@@ -84,10 +96,10 @@ export default async function AuthSplitLayout({
           <section className="p-6 sm:p-10 lg:p-12">
             <Link
               href="/"
-              className="mb-8 inline-flex items-center gap-2.5 lg:hidden"
+              className="mb-6 inline-flex items-center gap-2 text-sm text-muted-foreground transition-colors hover:text-foreground"
             >
-              <BrandMark />
-              <span className="font-heading text-lg font-semibold">{t("brandName")}</span>
+              <ArrowLeft className="size-4" aria-hidden="true" />
+              {t("backToHome")}
             </Link>
 
             <div className="mb-6 rounded-2xl bg-muted/60 p-4 lg:hidden">
@@ -104,75 +116,95 @@ export default async function AuthSplitLayout({
 
             {children}
 
-          <p className="mt-6 text-center text-sm text-muted-foreground lg:hidden">
-            {prompt}{" "}
-            <Link
-              href={switchHref}
-              className="font-medium text-primary underline-offset-4 hover:underline"
-            >
-              {switchLabel}
-            </Link>
-          </p>
-        </section>
+            <p className="mt-6 text-center text-sm text-muted-foreground lg:hidden">
+              {prompt}{" "}
+              <Link
+                href={switchHref}
+                className="font-medium text-primary underline-offset-4 hover:underline"
+              >
+                {switchLabel}
+              </Link>
+            </p>
 
-        <aside
-          className={cn(
-            "relative hidden overflow-hidden p-12 text-primary-foreground lg:flex lg:flex-col lg:justify-between",
-            isSignIn
-              ? "bg-gradient-to-br from-emerald-700 to-teal-800"
-              : "bg-gradient-to-br from-amber-500 to-orange-600"
-          )}
-        >
-          <div aria-hidden className="pointer-events-none absolute inset-0">
-            <div className="absolute -right-20 -top-24 size-72 rounded-full bg-primary-foreground/10 blur-3xl" />
-            <div className="absolute -bottom-24 -left-20 size-80 rounded-full bg-black/20 blur-3xl" />
-            <div className="absolute left-1/2 top-1/2 size-64 -translate-x-1/2 -translate-y-1/2 rounded-full bg-primary-foreground/5 blur-2xl" />
-          </div>
-
-          <div className="relative">
-            <Link href="/" className="flex items-center gap-2.5">
-              <BrandMark tone="light" />
-              <span className="font-heading text-lg font-semibold">{t("brandName")}</span>
-            </Link>
-            <h2 className="mt-14 max-w-sm font-heading text-3xl font-semibold leading-tight xl:text-4xl">
-              {panelHeadline}
-            </h2>
-            <ul className="mt-6 space-y-4">
-              {benefits.map(({ icon: Icon, text }, index) => (
-                <li key={index} className="flex items-start gap-3">
-                  <span className="mt-0.5 inline-flex size-8 shrink-0 items-center justify-center rounded-lg bg-primary-foreground/15">
-                    <Icon className="size-4" aria-hidden="true" />
-                  </span>
-                  <span className="text-sm leading-relaxed text-primary-foreground/90">
-                    {text}
-                  </span>
-                </li>
-              ))}
-            </ul>
-            <div className="mt-8 flex flex-wrap gap-2">
-              {stats.map(({ icon: Icon, text }, index) => (
-                <span
-                  key={index}
-                  className="inline-flex items-center gap-1.5 rounded-full bg-primary-foreground/15 px-3 py-1.5 text-xs font-medium text-primary-foreground"
+            <div className="mt-6 flex flex-wrap items-center justify-center gap-4 text-xs text-muted-foreground">
+              {AUTH_FOOTER_LINKS.map((link) => (
+                <Link
+                  key={link.href}
+                  href={link.href}
+                  className="transition-colors hover:text-foreground hover:underline"
                 >
-                  <Icon className="size-3.5" aria-hidden="true" />
-                  {text}
-                </span>
+                  {translate(link.labelKey)}
+                </Link>
               ))}
             </div>
-          </div>
+          </section>
 
-          <div className="relative mt-12">
-            <p className="text-sm text-primary-foreground/80">{prompt}</p>
-            <Link
-              href={switchHref}
-              className="mt-3 inline-flex h-11 items-center justify-center rounded-full border border-primary-foreground/40 px-6 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary-foreground/10 focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-primary-foreground/30"
-            >
-              {switchLabel}
-            </Link>
-          </div>
-        </aside>
-      </div>
+          <aside className="relative hidden overflow-hidden text-primary-foreground lg:block">
+            {hasImage ? (
+              <>
+                <Image
+                  src={`/images/auth/${imageFile}`}
+                  alt={imageAlt}
+                  fill
+                  priority
+                  sizes="(min-width: 1024px) 50vw, 0px"
+                  className="object-cover"
+                />
+                <div
+                  aria-hidden
+                  className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/45 to-black/20"
+                />
+              </>
+            ) : (
+              <div aria-hidden className={cn("absolute inset-0", gradientClass)} />
+            )}
+
+            <div className="relative flex h-full flex-col justify-between p-12">
+              <div>
+                <Link href="/" className="flex items-center gap-2.5">
+                  <BrandMark tone="light" />
+                  <span className="font-heading text-lg font-semibold">{t("brandName")}</span>
+                </Link>
+                <h2 className="mt-14 max-w-sm font-heading text-3xl font-semibold leading-tight xl:text-4xl">
+                  {panelHeadline}
+                </h2>
+                <ul className="mt-6 space-y-4">
+                  {benefits.map(({ icon: Icon, text }, index) => (
+                    <li key={index} className="flex items-start gap-3">
+                      <span className="mt-0.5 inline-flex size-8 shrink-0 items-center justify-center rounded-lg bg-primary-foreground/15">
+                        <Icon className="size-4" aria-hidden="true" />
+                      </span>
+                      <span className="text-sm leading-relaxed text-primary-foreground/90">
+                        {text}
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+                <div className="mt-8 flex flex-wrap gap-2">
+                  {stats.map(({ icon: Icon, text }, index) => (
+                    <span
+                      key={index}
+                      className="inline-flex items-center gap-1.5 rounded-full bg-primary-foreground/15 px-3 py-1.5 text-xs font-medium text-primary-foreground"
+                    >
+                      <Icon className="size-3.5" aria-hidden="true" />
+                      {text}
+                    </span>
+                  ))}
+                </div>
+              </div>
+
+              <div className="mt-12">
+                <p className="text-sm text-primary-foreground/80">{prompt}</p>
+                <Link
+                  href={switchHref}
+                  className="mt-3 inline-flex h-11 items-center justify-center rounded-full border border-primary-foreground/40 px-6 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary-foreground/10 focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-primary-foreground/30"
+                >
+                  {switchLabel}
+                </Link>
+              </div>
+            </div>
+          </aside>
+        </div>
       </div>
     </main>
   );

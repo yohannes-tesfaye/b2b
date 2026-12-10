@@ -49,6 +49,7 @@
       "wantedGoods": "የሚፈለጉ ሸቀጦች",
       "suppliers": "አቅራቢዎች",
       "howItWorks": "እንዴት ይሰራል",
+      "help": "እርዳታ",
       "browseAll": "ሁሉንም ምርቶች ይመልከቱ",
       "availableGoodsDescription": "ከተረጋገጡ አቅራቢዎች ለውጭ ገበያ ዝግጁ የሆነ ክምችት።",
       "wantedGoodsDescription": "ለጅምላ መጠን እና ተደጋጋሚ አቅርቦት ያሉ የገዢዎች ጥያቄዎች።",
@@ -59,6 +60,7 @@
   "topHeader": {
     "signin": "ይግቡ",
     "joinFree": "በነጻ ይቀላለቁ",
-    "contactUs": "ያግኙን"
+    "contactUs": "ያግኙን",
+    "help": "እርዳታ"
   }
 }

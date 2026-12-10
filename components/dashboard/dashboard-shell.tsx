@@ -25,6 +25,7 @@ import {
   ClipboardList,
   FileText,
   Heart,
+  HelpCircle,
   Inbox,
   LayoutDashboard,
   Plus,
@@ -140,6 +141,7 @@ export function DashboardShell({
     { title: "New Listing", url: "/dashboard/listings/new", icon: Plus, exact: true },
     { title: "Favorites", url: "/dashboard/favorites", icon: Heart },
     { title: "Profile", url: "/dashboard/profile", icon: UserRound },
+    { title: "Help", url: "/help", icon: HelpCircle },
   ];
 
   if (isAdmin) {

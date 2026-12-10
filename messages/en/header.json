@@ -49,6 +49,7 @@
       "wantedGoods": "Wanted goods",
       "suppliers": "Suppliers",
       "howItWorks": "How it works",
+      "help": "Help",
       "browseAll": "Browse all products",
       "availableGoodsDescription": "Export-ready stock from verified suppliers.",
       "wantedGoodsDescription": "Live buyer requests for bulk volumes and repeat supply.",
@@ -59,6 +60,7 @@
   "topHeader": {
     "signin": "Sign Up",
     "joinFree": "Join free",
-    "contactUs": "Contact us"
+    "contactUs": "Contact us",
+    "help": "Help"
   }
 }
