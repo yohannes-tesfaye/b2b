@@ -35,8 +35,8 @@ import regionsAm from "../messages/am/regions.json";
 import { routing } from "./routing";
 
 const messageFiles = {
-  en: { ...commonEn, ...headerEn, ...heroEn, ...authEn, ...productEn, ...footerEn, ...homeEn, ...listingEn, ...inboxEn, ...publicProfileEn, ...notFoundEn, ...legalEn, ...helpEn, ...socialEn },
-  am: { ...commonAm, ...headerAm, ...heroAm, ...authAm, ...productAm, ...footerAm, ...homeAm, ...listingAm, ...inboxAm, ...publicProfileAm, ...notFoundAm, ...legalAm, ...helpAm, ...socialAm },
+  en: { ...commonEn, ...headerEn, ...heroEn, ...authEn, ...productEn, ...footerEn, ...homeEn, ...listingEn, ...inboxEn, ...publicProfileEn, ...notFoundEn, ...legalEn, ...helpEn, ...socialEn, ...regionsEn },
+  am: { ...commonAm, ...headerAm, ...heroAm, ...authAm, ...productAm, ...footerAm, ...homeAm, ...listingAm, ...inboxAm, ...publicProfileAm, ...notFoundAm, ...legalAm, ...helpAm, ...socialAm, ...regionsAm },
 } as const;
 
 export type Messages = (typeof messageFiles)["en"];

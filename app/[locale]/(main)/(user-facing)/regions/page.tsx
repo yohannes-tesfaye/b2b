@@ -3,6 +3,8 @@ import { Link } from "@/i18n/navigation";
 import { MapPin, ArrowRight } from "lucide-react";
 import { getRegionCounts, getAllRegionsWithCounts } from "@/features/regions/queries";
 
+export const dynamic = "force-dynamic";
+
 export default async function RegionsIndexPage({
   params,
 }: {
