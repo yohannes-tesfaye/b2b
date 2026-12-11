@@ -74,6 +74,7 @@ export type ListingRow = {
   originCountry: string | null;
   deliveryOptions: string | null;
   technicalSpecs: string | null;
+  customFields: unknown;
   countryCode: string | null;
   regionSlug: string | null;
   citySlug: string | null;
