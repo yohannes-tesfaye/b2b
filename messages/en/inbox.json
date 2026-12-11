@@ -27,7 +27,8 @@
       "notAuthorized": "Not authorized",
       "noMessagesYet": "No messages yet. Start the conversation!",
       "listingContext": "Listing",
-      "viewProfile": "View profile"
+      "viewProfile": "View profile",
+      "anonymousSeller": "Anonymous seller"
     },
     "input": {
       "placeholder": "Type a message...",

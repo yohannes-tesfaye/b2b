@@ -7,6 +7,9 @@
       "reviewCount": "{count, plural, =1 {1 ግምገማ} other {# ግምገማዎች}}",
       "listings": "ማስታወቂያዎች",
       "active": "ንቁ",
+      "followers": "ተከታዮች",
+      "rating": "ደረጃ",
+      "noRating": "እስካሁን ግምገማ የለም",
       "editProfile": "መገለጫ አስተካክል",
       "message": "መልዕክት",
       "openingChat": "ውይይት በመክፈት ላይ…",
@@ -42,7 +45,8 @@
       "rating": "{rating} ከ5",
       "contact": "ያነጋግሩ",
       "contacting": "ውይይት በመክፈት ላይ…",
-      "edit": "ማስታወቂያ አስተካክል"
+      "edit": "ማስታወቂያ አስተካክል",
+      "anonymous": "ስም ያልተገለጸ"
     },
     "status": {
       "pending": "ለማጽደቅ በመጠባበቅ",

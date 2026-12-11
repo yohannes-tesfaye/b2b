@@ -1,6 +1,7 @@
 "use client";
 
 import { useTransition } from "react";
+import { Building2, EyeOff } from "lucide-react";
 import { Link } from "@/i18n/navigation";
 import { useRouter } from "@/hooks/use-router";
 import { useTranslations } from "next-intl";
@@ -12,6 +13,7 @@ import {
   markListingSold,
   renewListing,
   reopenListing,
+  setListingAnonymous,
 } from "@/utils/listings/actions";
 
 type Props = {
@@ -20,10 +22,18 @@ type Props = {
   status: string;
   expiresAt: Date | string | null;
   durationDays: number;
+  anonymous: boolean;
   basePath: string;
 };
 
-export function ListingActions({ id, title: _title, status, expiresAt, basePath }: Props) {
+export function ListingActions({
+  id,
+  title: _title,
+  status,
+  expiresAt,
+  anonymous,
+  basePath,
+}: Props) {
   const router = useRouter();
   const t = useTranslations("listingLifecycle");
   const [isPending, startTransition] = useTransition();
@@ -54,6 +64,33 @@ export function ListingActions({ id, title: _title, status, expiresAt, basePath 
         className="w-full sm:w-auto"
       >
         {t("actions.edit")}
+      </Button>
+      <Button
+        variant="outline"
+        disabled={isPending}
+        onClick={() => {
+          const next = !anonymous;
+          if (
+            !window.confirm(
+              next
+                ? `${t("confirm.anonymousTitle")}\n\n${t("confirm.anonymousDesc")}`
+                : `${t("confirm.companyTitle")}\n\n${t("confirm.companyDesc")}`
+            )
+          ) {
+            return;
+          }
+          run(
+            () => setListingAnonymous(id, next),
+            next ? t("toast.anonymous") : t("toast.company"),
+            t("toast.failedVisibility")
+          );
+        }}
+        className="w-full sm:w-auto"
+      >
+        {anonymous ? <Building2 /> : <EyeOff />}
+        {anonymous
+          ? t("actions.showCompanyProfile")
+          : t("actions.postAnonymously")}
       </Button>
       {canRenew ? (
         <Button disabled={isPending} onClick={() => run(() => renewListing(id), t("toast.renewed"), t("toast.failedRenew"))} className="w-full sm:w-auto">

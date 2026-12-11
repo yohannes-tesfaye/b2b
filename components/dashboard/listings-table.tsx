@@ -17,6 +17,7 @@ import {
   XCircle,
   BadgeCheck,
   RotateCcw,
+  EyeOff,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -217,6 +218,11 @@ export function ListingsTable({ listings, status, type, basePath }: Props) {
                   <div className="mt-3 flex flex-wrap items-center gap-2">
                     <ListingStatusBadge status={listing.status} expiresAt={listing.expiresAt} />
                     <Badge variant="outline" className="capitalize">{typeLabel(listing.type)}</Badge>
+                    {listing.anonymous ? (
+                      <Badge variant="outline" className="gap-1 text-muted-foreground">
+                        <EyeOff className="size-3" /> Anonymous
+                      </Badge>
+                    ) : null}
                   </div>
 
                   <dl className="mt-4 grid grid-cols-2 gap-3 text-sm">
@@ -328,7 +334,14 @@ function ListingsTableDesktop({
                 <Link href={`${basePath}/${listing.id}`} className="block truncate hover:underline">{listing.title}</Link>
               </TableCell>
               <TableCell>
-                <Badge variant="outline" className="capitalize">{typeLabel(listing.type)}</Badge>
+                <div className="flex flex-wrap items-center gap-1.5">
+                  <Badge variant="outline" className="capitalize">{typeLabel(listing.type)}</Badge>
+                  {listing.anonymous ? (
+                    <Badge variant="outline" className="gap-1 text-muted-foreground">
+                      <EyeOff className="size-3" /> Anonymous
+                    </Badge>
+                  ) : null}
+                </div>
               </TableCell>
               <TableCell className="text-muted-foreground">{categoryLabel(listing.category)}</TableCell>
               <TableCell>

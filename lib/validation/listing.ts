@@ -51,6 +51,7 @@ const MAX_TAGS = LISTING_LIMITS.maxTags;
  */
 export const LISTING_FORM_FIELD_KEYS = [
   "type",
+  "anonymous",
   "title",
   "description",
   "category",
@@ -103,6 +104,15 @@ export const listingBaseSchema = z.object({
     type: z.enum(["wanted", "available"], {
       message: "Select a listing type.",
     }),
+    /**
+     * Submitted as the string "true"/"false" so it fits the FormData pipeline.
+     * `true` hides the owner's company profile from the public listing.
+     */
+    anonymous: z
+      .string()
+      .trim()
+      .optional()
+      .transform((value) => value === "true"),
     title: z
       .string()
       .trim()

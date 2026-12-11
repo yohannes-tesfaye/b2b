@@ -1,6 +1,6 @@
 import { Link } from "@/i18n/navigation";
 import { notFound } from "next/navigation";
-import { ArrowLeft, Eye, MessageSquare } from "lucide-react";
+import { ArrowLeft, Eye, EyeOff, MessageSquare } from "lucide-react";
 import { prisma } from "@/lib/prisma";
 import { requireUser } from "@/lib/dashboard-access";
 import {
@@ -73,6 +73,11 @@ export default async function ListingDetailPage({
               <Badge variant={wanted ? "secondary" : "outline"}>
                 {typeLabel(listing.type)}
               </Badge>
+              {listing.anonymous ? (
+                <Badge variant="outline" className="gap-1 text-muted-foreground">
+                  <EyeOff className="size-3" /> Anonymous
+                </Badge>
+              ) : null}
             </div>
             <h2 className="text-xl font-bold sm:text-2xl">{listing.title}</h2>
             <p className="text-sm text-muted-foreground">
@@ -85,6 +90,7 @@ export default async function ListingDetailPage({
             status={listing.status}
             expiresAt={listing.expiresAt}
             durationDays={listing.durationDays}
+            anonymous={listing.anonymous}
             basePath={`${base}/listings`}
           />
         </div>
@@ -235,6 +241,14 @@ export default async function ListingDetailPage({
               <DetailRow
                 label="Days left"
                 value={daysLeftLabel(listing.expiresAt)}
+              />
+              <DetailRow
+                label="Visibility"
+                value={
+                  listing.anonymous
+                    ? "Anonymous (company hidden)"
+                    : "Company profile shown"
+                }
               />
               <DetailRow
                 label="Approval status"

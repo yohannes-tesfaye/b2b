@@ -81,6 +81,7 @@ export function FollowButton({
       variant={following ? "outline" : "default"}
       className={cn("h-10 rounded-full px-4 text-sm font-semibold", className)}
       aria-pressed={following}
+      title={following ? t("following") : t("follow")}
     >
       {isPending ? (
         <Loader2 className="size-4 animate-spin" />
@@ -90,7 +91,9 @@ export function FollowButton({
         <BellPlus className="size-4" strokeWidth={1.75} />
       )}
       {following ? t("following") : t("follow")}
-      <span className="ml-1 text-xs font-normal opacity-70">{count}</span>
+      <span className="ml-1 hidden text-xs font-normal opacity-70 sm:inline">
+        {count}
+      </span>
     </Button>
   );
 }

@@ -7,6 +7,7 @@ import {
   Building2,
   CalendarClock,
   Eye,
+  EyeOff,
   Mail,
   MessageSquare,
   Package,
@@ -153,6 +154,14 @@ export default async function AdminListingDetailPage({
                     <Badge variant={wanted ? "secondary" : "outline"}>
                       {typeLabel(listing.type)}
                     </Badge>
+                    {listing.anonymous ? (
+                      <Badge
+                        variant="outline"
+                        className="gap-1 text-muted-foreground"
+                      >
+                        <EyeOff className="size-3" /> Anonymous listing
+                      </Badge>
+                    ) : null}
                   </div>
                   <h1 className="text-xl font-bold break-words sm:text-2xl lg:text-3xl">
                     {listing.title}

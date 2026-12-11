@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { useTranslations } from "next-intl";
-import { Search, Inbox } from "lucide-react";
+import { Search, Inbox, EyeOff } from "lucide-react";
 import { Link } from "@/i18n/navigation";
 import { useRouter } from "@/hooks/use-router";
 import { Input } from "@/components/ui/input";
@@ -16,9 +16,11 @@ interface ConversationItem {
   sellerId: string;
   buyerUnread: number;
   sellerUnread: number;
-  listing: { id: string; title: string; category: string };
+  listing: { id: string; title: string; category: string; anonymous: boolean };
   buyer: { id: string; name: string | null; companyName: string | null; image: string | null };
   seller: { id: string; name: string | null; companyName: string | null; image: string | null };
+  /** True when this viewer is the buyer and the seller is anonymous. */
+  counterpartAnonymous: boolean;
 }
 
 interface MessagesPageClientProps {
@@ -47,7 +49,11 @@ export function MessagesPageClient({
     if (search.trim()) {
       const q = search.toLowerCase();
       const counterpart = isBuyer ? conv.seller : conv.buyer;
-      const name = (counterpart.companyName || counterpart.name || "").toLowerCase();
+      const name = (
+        conv.counterpartAnonymous
+          ? t("anonymous.chatName")
+          : counterpart.companyName || counterpart.name || ""
+      ).toLowerCase();
       const title = conv.listing.title.toLowerCase();
       if (!name.includes(q) && !title.includes(q) && !conv.subject.toLowerCase().includes(q)) {
         return false;
@@ -152,29 +158,35 @@ export function MessagesPageClient({
                 }`}
               >
                 <div className="relative shrink-0">
-                  <button
-                    type="button"
-                    onClick={(e) => {
-                      e.preventDefault();
-                      e.stopPropagation();
-                      router.push(`/profile/${counterpart.id}`);
-                    }}
-                    className="block"
-                  >
-                    {counterpart.image ? (
-                      <img
-                        src={counterpart.image}
-                        alt={counterpart.name ?? ""}
-                        className="h-11 w-11 rounded-full object-cover transition-opacity hover:opacity-80"
-                      />
-                    ) : (
-                      <div className="flex h-11 w-11 items-center justify-center rounded-full bg-primary/10 text-sm font-bold text-primary transition-opacity hover:opacity-80">
-                        {(counterpart.companyName || counterpart.name || "?")
-                          .charAt(0)
-                          .toUpperCase()}
-                      </div>
-                    )}
-                  </button>
+                  {conv.counterpartAnonymous ? (
+                    <div className="flex h-11 w-11 items-center justify-center rounded-full bg-muted text-muted-foreground">
+                      <EyeOff className="h-4 w-4" />
+                    </div>
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={(e) => {
+                        e.preventDefault();
+                        e.stopPropagation();
+                        router.push(`/profile/${counterpart.id}`);
+                      }}
+                      className="block"
+                    >
+                      {counterpart.image ? (
+                        <img
+                          src={counterpart.image}
+                          alt={counterpart.name ?? ""}
+                          className="h-11 w-11 rounded-full object-cover transition-opacity hover:opacity-80"
+                        />
+                      ) : (
+                        <div className="flex h-11 w-11 items-center justify-center rounded-full bg-primary/10 text-sm font-bold text-primary transition-opacity hover:opacity-80">
+                          {(counterpart.companyName || counterpart.name || "?")
+                            .charAt(0)
+                            .toUpperCase()}
+                        </div>
+                      )}
+                    </button>
+                  )}
                   {unread > 0 ? (
                     <span className="absolute -right-0.5 -top-0.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-primary px-1 text-[10px] font-bold text-primary-foreground">
                       {unread}
@@ -184,17 +196,23 @@ export function MessagesPageClient({
 
                 <div className="min-w-0 flex-1">
                   <div className="flex items-center justify-between gap-2">
-                    <button
-                      type="button"
-                      onClick={(e) => {
-                        e.preventDefault();
-                        e.stopPropagation();
-                        router.push(`/profile/${counterpart.id}`);
-                      }}
-                      className="truncate text-sm font-semibold hover:underline"
-                    >
-                      {counterpart.companyName || counterpart.name || t("inbox.unknown")}
-                    </button>
+                    {conv.counterpartAnonymous ? (
+                      <span className="truncate text-sm font-semibold">
+                        {t("anonymous.chatName")}
+                      </span>
+                    ) : (
+                      <button
+                        type="button"
+                        onClick={(e) => {
+                          e.preventDefault();
+                          e.stopPropagation();
+                          router.push(`/profile/${counterpart.id}`);
+                        }}
+                        className="truncate text-sm font-semibold hover:underline"
+                      >
+                        {counterpart.companyName || counterpart.name || t("inbox.unknown")}
+                      </button>
+                    )}
                     <span className="shrink-0 text-[10px] text-muted-foreground">
                       {relativeTime(conv.lastMessageAt)}
                     </span>

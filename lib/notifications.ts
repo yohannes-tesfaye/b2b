@@ -126,10 +126,14 @@ export async function notifyFollowersOfListing(listingId: string) {
         title: true,
         userId: true,
         status: true,
+        // Anonymous listings must never be attributed to the company in a
+        // follower notification ("X published a new listing").
+        anonymous: true,
         user: { select: { name: true, companyName: true } },
       },
     });
     if (!listing || listing.status !== "active") return;
+    if (listing.anonymous) return;
 
     const sellerId = listing.userId;
     if (!sellerId) return;

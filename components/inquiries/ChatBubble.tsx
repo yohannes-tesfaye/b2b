@@ -1,6 +1,6 @@
 "use client";
 
-import { Check, CheckCheck } from "lucide-react";
+import { Check, CheckCheck, EyeOff } from "lucide-react";
 import { Link } from "@/i18n/navigation";
 import { cn } from "cn";
 import { ListingRefCard } from "./ListingRefCard";
@@ -15,6 +15,8 @@ interface ChatBubbleProps {
   isGrouped?: boolean;
   attachment?: string | null;
   senderId?: string;
+  /** Hides the sender's identity (avatar link and initials) when true. */
+  masked?: boolean;
   listing?: {
     id: string;
     title: string;
@@ -33,6 +35,7 @@ export function ChatBubble({
   isGrouped = false,
   attachment,
   senderId,
+  masked = false,
   listing,
 }: ChatBubbleProps) {
   const time = new Date(timestamp).toLocaleTimeString(undefined, {
@@ -49,7 +52,11 @@ export function ChatBubble({
       )}
     >
       {!isOwn && showAvatar ? (
-        senderId ? (
+        masked ? (
+          <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-muted text-muted-foreground">
+            <EyeOff className="h-4 w-4" />
+          </div>
+        ) : senderId ? (
           <Link href={`/${senderId}`} className="shrink-0">
             <div className="flex h-11 w-11 items-center justify-center rounded-full bg-primary/10 text-xs font-bold text-primary transition-opacity hover:opacity-80">
               {avatarFallback}

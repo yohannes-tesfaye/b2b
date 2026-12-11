@@ -23,7 +23,16 @@ export function WizardStep({
   isPending: boolean;
 }) {
   if (step === 0) {
-    return <StepType value={type} onChange={onTypeChange} />;
+    return (
+      <StepType
+        value={type}
+        anonymous={stepProps.values.anonymous === "true"}
+        onChange={onTypeChange}
+        onAnonymousChange={(next) =>
+          stepProps.onChange("anonymous", next ? "true" : "false")
+        }
+      />
+    );
   }
   if (step === 1) return <StepBasics {...stepProps} />;
   if (step === 2) return <StepDetails {...stepProps} />;

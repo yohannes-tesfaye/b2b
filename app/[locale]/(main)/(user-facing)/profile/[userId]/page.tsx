@@ -70,7 +70,9 @@ export default async function PublicProfilePage({
   const listings = await prisma.listing.findMany({
     where: {
       userId,
-      ...(isOwner ? {} : { status: "active" }),
+      // Anonymous listings never appear on the public company profile, since
+      // that page would immediately reveal the owner.
+      ...(isOwner ? {} : { status: "active", anonymous: false }),
     },
     orderBy: { createdAt: "desc" },
     select: {
@@ -78,6 +80,7 @@ export default async function PublicProfilePage({
       title: true,
       type: true,
       status: true,
+      anonymous: true,
       category: true,
       images: true,
       location: true,
@@ -106,7 +109,7 @@ export default async function PublicProfilePage({
   const totalCount = listings.length;
 
   return (
-    <div className="mx-auto w-full max-w-5xl px-4 py-6 lg:py-8">
+    <div className="mx-auto w-full max-w-6xl px-4 py-6 lg:py-8">
       <PublicProfileHeader
         user={user}
         isOwner={isOwner}
@@ -116,8 +119,10 @@ export default async function PublicProfilePage({
         follow={followState}
       />
 
+      {/* Mobile order: hero → listings → reviews. First in the DOM wins there,
+          while the two-column grid puts the listings beside the reviews card. */}
       <div className="mt-6 grid gap-6 lg:grid-cols-[minmax(0,1fr)_20rem] lg:items-start">
-        <div className="order-2 lg:order-1">
+        <div className="min-w-0">
           <ListingGrid
             listings={activeListings}
             isOwner={isOwner}
@@ -138,17 +143,15 @@ export default async function PublicProfilePage({
           ) : null}
         </div>
 
-        <aside className="order-1 flex flex-col gap-4 lg:order-2 lg:sticky lg:top-24">
+        <aside className="min-w-0 lg:sticky lg:top-24">
           <MerchantRating
             merchantId={user.id}
             summary={ratingSummary}
             isOwner={isOwner}
             isSignedIn={Boolean(currentUser)}
-          />
-          <ReviewList
-            reviews={reviews as ReviewItem[]}
-            average={ratingSummary.average}
-          />
+          >
+            <ReviewList reviews={reviews as ReviewItem[]} />
+          </MerchantRating>
         </aside>
       </div>
     </div>

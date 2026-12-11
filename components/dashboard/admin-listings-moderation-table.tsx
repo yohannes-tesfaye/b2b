@@ -6,6 +6,7 @@ import { useRouter } from "@/hooks/use-router";
 import {
   BadgeCheck,
   ChevronRight,
+  EyeOff,
   MoreHorizontal,
   Package,
   ShieldCheck,
@@ -357,11 +358,18 @@ export function AdminListingsModerationTable({
                     </div>
                   </TableCell>
                   <TableCell>
-                    <Badge
-                      variant={listing.type === "wanted" ? "secondary" : "outline"}
-                    >
-                      {typeLabel(listing.type)}
-                    </Badge>
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      <Badge
+                        variant={listing.type === "wanted" ? "secondary" : "outline"}
+                      >
+                        {typeLabel(listing.type)}
+                      </Badge>
+                      {listing.anonymous ? (
+                        <Badge variant="outline" className="gap-1 text-muted-foreground">
+                          <EyeOff className="size-3" /> Anonymous
+                        </Badge>
+                      ) : null}
+                    </div>
                   </TableCell>
                   <TableCell className="max-w-48">
                     <OwnerCell listing={listing} />
@@ -460,6 +468,14 @@ export function AdminListingsModerationTable({
                         >
                           {typeLabel(listing.type)}
                         </Badge>
+                        {listing.anonymous ? (
+                          <Badge
+                            variant="outline"
+                            className="gap-1 text-[10px] text-muted-foreground"
+                          >
+                            <EyeOff className="size-3" /> Anonymous
+                          </Badge>
+                        ) : null}
                         <span
                           className={`text-xs ${
                             effectiveStatus(listing) === "expired"

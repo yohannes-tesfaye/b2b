@@ -13,5 +13,7 @@ export type StepProps = {
 
 export type TypeStepProps = {
   value: ListingType;
+  anonymous: boolean;
   onChange: (type: ListingType) => void;
+  onAnonymousChange: (anonymous: boolean) => void;
 };

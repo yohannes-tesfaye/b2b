@@ -10,6 +10,8 @@ export const LISTING_STEP_COUNT = 4;
 
 export type ListingDraftValues = {
   type: ListingType;
+  /** "true" posts the listing without the owner's company profile. */
+  anonymous: string;
   title: string;
   description: string;
   category: string;
@@ -49,6 +51,7 @@ export function initialListingValues(
       listing?.type === "available" || listing?.type === "wanted"
         ? listing.type
         : type,
+    anonymous: listing?.anonymous ? "true" : "false",
     title: listing?.title ?? "",
     description: listing?.description ?? "",
     category: listing?.category ?? "",

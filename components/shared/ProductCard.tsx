@@ -136,16 +136,26 @@ export function ProductCard({
       <Card className="group flex h-full w-full flex-col gap-0 overflow-hidden rounded-xl bg-card p-0 ring-1 ring-border transition-all duration-200 hover:shadow-md sm:duration-300 sm:hover:-translate-y-1 sm:hover:shadow-lg sm:hover:ring-brand/40">
         {/* Desktop badge row */}
         <CardHeader className="hidden flex-row items-center justify-between space-y-0 px-4 pb-0 pt-4 sm:flex">
-          <Badge
-            className={cn(
-              "rounded-full border-transparent px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide",
-              resolvedType === "wanted"
-                ? "bg-warm text-warm-foreground hover:bg-warm"
-                : "bg-brand text-brand-foreground hover:bg-brand"
-            )}
-          >
-            {resolvedType === "wanted" ? t("wanted") : t("supplier")}
-          </Badge>
+          <div className="flex items-center gap-1.5">
+            <Badge
+              className={cn(
+                "rounded-full border-transparent px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide",
+                resolvedType === "wanted"
+                  ? "bg-warm text-warm-foreground hover:bg-warm"
+                  : "bg-brand text-brand-foreground hover:bg-brand"
+              )}
+            >
+              {resolvedType === "wanted" ? t("wanted") : t("supplier")}
+            </Badge>
+            {listing?.anonymous ? (
+              <Badge
+                variant="outline"
+                className="rounded-full px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-muted-foreground"
+              >
+                {t("anonymousBadge")}
+              </Badge>
+            ) : null}
+          </div>
         </CardHeader>
 
         {/* Mobile: horizontal (image left, content right). Desktop: vertical. */}
@@ -167,16 +177,26 @@ export function ProductCard({
           <div className="flex min-w-0 flex-1 flex-col py-3 pr-3 sm:py-0 sm:pr-0">
             {/* Mobile-only type badge + time left */}
             <div className="mb-1.5 flex items-center justify-between gap-2 sm:hidden">
-              <Badge
-                className={cn(
-                  "rounded-full border-transparent px-2 py-0.5 text-[9px] font-semibold uppercase tracking-wide",
-                  resolvedType === "wanted"
-                    ? "bg-warm text-warm-foreground hover:bg-warm"
-                    : "bg-brand text-brand-foreground hover:bg-brand"
-                )}
-              >
-                {resolvedType === "wanted" ? t("wanted") : t("supplier")}
-              </Badge>
+              <span className="flex items-center gap-1">
+                <Badge
+                  className={cn(
+                    "rounded-full border-transparent px-2 py-0.5 text-[9px] font-semibold uppercase tracking-wide",
+                    resolvedType === "wanted"
+                      ? "bg-warm text-warm-foreground hover:bg-warm"
+                      : "bg-brand text-brand-foreground hover:bg-brand"
+                  )}
+                >
+                  {resolvedType === "wanted" ? t("wanted") : t("supplier")}
+                </Badge>
+                {listing?.anonymous ? (
+                  <Badge
+                    variant="outline"
+                    className="rounded-full px-2 py-0.5 text-[9px] font-semibold uppercase tracking-wide text-muted-foreground"
+                  >
+                    {t("anonymousBadge")}
+                  </Badge>
+                ) : null}
+              </span>
               {resolvedTimeLeft && (
                 <span className="shrink-0 whitespace-nowrap text-[10px] text-muted-foreground">
                   {resolvedTimeLeft}

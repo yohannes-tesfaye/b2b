@@ -55,6 +55,7 @@ export type ListingRow = {
   quantity: string;
   location: string;
   durationDays: number;
+  anonymous: boolean;
   status: string;
   rejectionReason: string | null;
   expiresAt: Date | null;
