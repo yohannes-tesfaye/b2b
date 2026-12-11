@@ -26,6 +26,7 @@ import {
   LISTING_STATUS_META,
   typeLabel,
 } from "@/lib/listings";
+import { parseCustomFields } from "@/lib/listing-custom-fields";
 import { initialsFrom } from "@/lib/profile";
 import type { ListingStatus } from "@/types/listing";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
@@ -70,6 +71,7 @@ export default async function AdminListingDetailPage({
 
   const wanted = listing.type === "wanted";
   const owner = listing.user;
+  const customFields = parseCustomFields(listing.customFields);
   const days = daysLeft(listing.expiresAt);
 
   const actionData = {
@@ -319,6 +321,20 @@ export default async function AdminListingDetailPage({
                       <p className="text-sm whitespace-pre-wrap">
                         {listing.technicalSpecs}
                       </p>
+                    </div>
+                  </>
+                ) : null}
+
+                {customFields.length ? (
+                  <>
+                    <Separator />
+                    <div className="space-y-2">
+                      <p className="text-xs text-muted-foreground">Custom fields</p>
+                      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                        {customFields.map((field, index) => (
+                          <DetailRow key={`${field.label}-${index}`} label={field.label} value={field.value} />
+                        ))}
+                      </div>
                     </div>
                   </>
                 ) : null}

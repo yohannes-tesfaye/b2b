@@ -9,6 +9,10 @@ export default defineConfig({
     path: "prisma/migrations",
   },
   datasource: {
-    url: process.env["DATABASE_URL"],
+    // Use direct (non-pooled) connection for migrations: a pooled/pgbouncer
+    // backend can leak session advisory locks if a migrate process is killed,
+    // which blocks later `prisma migrate deploy` runs (P1002).
+    // App runtime still uses DATABASE_URL via lib/prisma.ts.
+    url: process.env["DIRECT_URL"] ?? process.env["DATABASE_URL"],
   },
 });

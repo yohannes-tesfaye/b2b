@@ -2,6 +2,7 @@
 import { normalizeCountryCode } from "@/lib/countries";
 import { parseTagSlugs } from "@/lib/slug";
 import { ETHIOPIA_CITY_BY_SLUG, ETHIOPIA_REGION_BY_SLUG } from "@/lib/config/ethiopia-locations";
+import { CUSTOM_FIELD_LIMITS, normalizeCustomFields } from "@/lib/listing-custom-fields";
 
 const optionalText = (max: number) => z.string().trim().max(max).default("");
 
@@ -36,6 +37,10 @@ export const LISTING_LIMITS = {
   originCountry: 120,
   deliveryOptions: 500,
   technicalSpecs: 3000,
+  customFields: CUSTOM_FIELD_LIMITS.payload,
+  maxCustomFields: CUSTOM_FIELD_LIMITS.maxFields,
+  customFieldLabel: CUSTOM_FIELD_LIMITS.label,
+  customFieldValue: CUSTOM_FIELD_LIMITS.value,
 } as const;
 
 const MAX_TAGS = LISTING_LIMITS.maxTags;
@@ -70,6 +75,7 @@ export const LISTING_FORM_FIELD_KEYS = [
   "originCountry",
   "deliveryOptions",
   "technicalSpecs",
+  "customFields",
 ] as const;
 
 const urlPattern = /^https?:\/\/[^\s]+$/i;
@@ -180,6 +186,22 @@ export const listingBaseSchema = z.object({
     originCountry: optionalText(LISTING_LIMITS.originCountry),
     deliveryOptions: optionalText(LISTING_LIMITS.deliveryOptions),
     technicalSpecs: optionalText(LISTING_LIMITS.technicalSpecs),
+    customFields: z
+      .string()
+      .trim()
+      .max(LISTING_LIMITS.customFields, "Custom fields data is too large.")
+      .default("[]")
+      .transform((raw, ctx) => {
+        const { fields, issues } = normalizeCustomFields(raw);
+        for (const issue of issues) {
+          ctx.addIssue({
+            code: "custom",
+            path: ["customFields"],
+            message: issue.message,
+          });
+        }
+        return fields;
+      }),
 });
 
 type WantedRequirementValues = Pick<
@@ -345,6 +367,7 @@ export const listingDetailsStepSchema = listingBaseSchema
     price: true,
     deliveryOptions: true,
     images: true,
+    customFields: true,
   })
   .superRefine((values, ctx) => {
     refineImages(values, ctx);

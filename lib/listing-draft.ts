@@ -1,4 +1,5 @@
 import type { ListingRow, ListingType } from "@/types/listing";
+import { readCustomFieldRows, serializeCustomFields } from "@/lib/listing-custom-fields";
 
 /**
  * Crash-safe local draft for the listing wizard. Storage failures and corrupt
@@ -31,6 +32,7 @@ export type ListingDraftValues = {
   originCountry: string;
   deliveryOptions: string;
   technicalSpecs: string;
+  customFields: string;
 };
 
 export type ListingDraft = {
@@ -69,6 +71,7 @@ export function initialListingValues(
     originCountry: listing?.originCountry ?? "",
     deliveryOptions: listing?.deliveryOptions ?? "",
     technicalSpecs: listing?.technicalSpecs ?? "",
+    customFields: serializeCustomFields(readCustomFieldRows(listing?.customFields)),
   };
 }
 

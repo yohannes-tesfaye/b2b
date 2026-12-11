@@ -10,6 +10,7 @@ import {
   formatListingDate,
   typeLabel,
 } from "@/lib/listings";
+import { parseCustomFields } from "@/lib/listing-custom-fields";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
@@ -47,6 +48,7 @@ export default async function ListingDetailPage({
 
   const effective = effectiveStatus(listing);
   const wanted = listing.type === "wanted";
+  const customFields = parseCustomFields(listing.customFields);
 
   return (
     <div className="flex flex-col gap-6">
@@ -189,6 +191,16 @@ export default async function ListingDetailPage({
                   />
                 </div>
               )}
+              {customFields.length ? (
+                <div className="space-y-2">
+                  <p className="text-xs font-medium text-muted-foreground">Custom fields</p>
+                  <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                    {customFields.map((field, index) => (
+                      <DetailRow key={`${field.label}-${index}`} label={field.label} value={field.value} />
+                    ))}
+                  </div>
+                </div>
+              ) : null}
               {listing.images.length ? (
                 <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
                   {listing.images.map((image) => (

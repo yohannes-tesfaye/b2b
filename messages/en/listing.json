@@ -45,7 +45,20 @@
       "deliveryOptions": "Describe shipping terms and timing.",
       "images": "Add up to 6 links, each starting with http:// or https://.",
       "regionSlug": "Select the region where this listing is based.",
-      "citySlug": "Pick a city in the selected region, or leave it blank."
+      "citySlug": "Pick a city in the selected region, or leave it blank.",
+      "customFields": "Check each custom field has a unique label and a value."
+    },
+    "customFields": {
+      "title": "Custom fields",
+      "hint": "Add extra specs like purity, packaging, or grade. Optional.",
+      "add": "Add field",
+      "empty": "No custom fields added.",
+      "label": "Label",
+      "value": "Value",
+      "labelPlaceholder": "e.g. Purity",
+      "valuePlaceholder": "e.g. 99.5%",
+      "remove": "Remove",
+      "count": "{count}/{max} fields"
     }
   },
   "adminApproval": {

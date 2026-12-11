@@ -148,6 +148,8 @@ model Listing {
   originCountry   String?
   deliveryOptions String?
   technicalSpecs  String?
+  /// Owner-defined label/value pairs (e.g. chemical specs). See lib/listing-custom-fields.ts.
+  customFields    Json      @default("[]")
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt

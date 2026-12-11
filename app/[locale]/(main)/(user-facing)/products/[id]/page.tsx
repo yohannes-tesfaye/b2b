@@ -11,6 +11,7 @@ import {
   formatListingDate,
   typeLabel,
 } from "@/lib/listings";
+import { parseCustomFields } from "@/lib/listing-custom-fields";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { ProductCard } from "@/components/shared/ProductCard";
@@ -97,6 +98,8 @@ export default async function ProductDetailPage({
     take: 4,
   });
 
+  const customFields = parseCustomFields(listing.customFields);
+
   const specs = [
     { label: "Category", value: categoryLabel(listing.category) },
     { label: "Quantity", value: listing.quantity },
@@ -115,6 +118,7 @@ export default async function ProductDetailPage({
           { label: "Delivery options", value: listing.deliveryOptions },
           { label: "Certifications", value: listing.certifications },
         ]),
+    ...customFields.map((field) => ({ label: field.label, value: field.value })),
   ];
 
   return (

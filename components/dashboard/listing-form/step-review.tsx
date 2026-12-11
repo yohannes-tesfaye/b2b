@@ -4,6 +4,7 @@ import type { ReactNode } from "react";
 import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
 import { LISTING_TYPE_META } from "@/lib/listings";
+import { parseCustomFields } from "@/lib/listing-custom-fields";
 import type { ListingDraftValues } from "@/lib/listing-draft";
 
 function lines(value: string): string[] {
@@ -37,6 +38,7 @@ export function StepReview({
     LISTING_TYPE_META.find((item) => item.value === values.type)?.label ??
     values.type;
   const images = lines(values.images);
+  const customFields = parseCustomFields(values.customFields);
 
   const common: { label: string; value: ReactNode }[] = [
     { label: "Category", value: orDash(values.category) },
@@ -123,6 +125,25 @@ export function StepReview({
             </div>
           ))}
         </dl>
+
+        {customFields.length ? (
+          <div>
+            <p className="mb-1.5 text-xs font-medium text-muted-foreground">
+              {t("customFields.title")} ({customFields.length})
+            </p>
+            <dl className="grid gap-x-4 gap-y-1.5 sm:grid-cols-2">
+              {customFields.map((field, index) => (
+                <div
+                  key={`${field.label}-${index}`}
+                  className="flex justify-between gap-3 border-b border-border/60 pb-1 last:border-0 sm:block"
+                >
+                  <dt className="text-xs text-muted-foreground">{field.label}</dt>
+                  <dd className="text-right sm:text-left">{field.value}</dd>
+                </div>
+              ))}
+            </dl>
+          </div>
+        ) : null}
 
         {images.length ? (
           <div>
