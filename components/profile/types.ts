@@ -10,6 +10,7 @@ export type PublicProfileListing = {
   currency: string | null;
   budgetRange: string | null;
   quantity: string;
+  anonymous?: boolean;
   originCountry: string | null;
   countryCode: string | null;
   views: number;

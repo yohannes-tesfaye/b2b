@@ -39,12 +39,15 @@ export function ContactActions({
   title,
   listingId,
   isWanted,
+  anonymous = false,
   variant = "drawer",
 }: {
   email?: string | null;
   title: string;
   listingId: string;
   isWanted: boolean;
+  /** Hides the direct-email option; messages still reach the owner in-app. */
+  anonymous?: boolean;
   variant?: "drawer" | "dialog";
 }) {
   const [open, setOpen] = useState(false);
@@ -81,7 +84,13 @@ export function ContactActions({
     queueMicrotask(() => setOpen(true));
   }, []);
 
-  const role = isWanted ? "buyer" : "supplier";
+  const role = anonymous
+    ? isWanted
+      ? "buyer"
+      : "seller"
+    : isWanted
+      ? "buyer"
+      : "supplier";
 
   const directEmail = () => {
     if (!email) {
@@ -105,7 +114,7 @@ export function ContactActions({
 
   const fields = (
     <>
-      {email ? (
+      {email && !anonymous ? (
         <div className="flex items-center gap-3 rounded-xl border bg-muted/40 p-3">
           <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-background text-primary">
             <Mail className="h-4 w-4" />
@@ -189,7 +198,9 @@ export function ContactActions({
 
       <p className="flex items-center gap-1.5 text-[11px] text-muted-foreground">
         <ShieldCheck className="h-3.5 w-3.5 text-emerald-600" />
-        Your message is sent securely. No account required.
+        {anonymous
+          ? "Your message reaches the verified company behind this listing."
+          : "Your message is sent securely. No account required."}
       </p>
     </>
   );
@@ -201,13 +212,15 @@ export function ContactActions({
         <Button className="h-11 w-full" onClick={() => setOpen(true)}>
           <MessageSquare className="h-4 w-4" /> Message {role}
         </Button>
-        <Button
-          variant="outline"
-          className="h-11 w-full"
-          onClick={directEmail}
-        >
-          <Mail className="h-4 w-4" /> Email {role}
-        </Button>
+        {!anonymous ? (
+          <Button
+            variant="outline"
+            className="h-11 w-full"
+            onClick={directEmail}
+          >
+            <Mail className="h-4 w-4" /> Email {role}
+          </Button>
+        ) : null}
       </div>
 
       {variant === "dialog" ? (

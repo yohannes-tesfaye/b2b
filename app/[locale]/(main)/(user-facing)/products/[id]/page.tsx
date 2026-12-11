@@ -31,6 +31,7 @@ import {
   ChevronRight,
   Clock,
   Eye,
+  EyeOff,
   Globe2,
   MapPin,
   MessageSquare,
@@ -85,6 +86,9 @@ export default async function ProductDetailPage({
   const isWanted = listing.type === "wanted";
   const images = listing.images?.length ? listing.images : [];
   const owner = listing.user;
+  const anonymous = listing.anonymous;
+  // Never hand the owner's email to an anonymous listing's contact widget.
+  const contactEmail = anonymous ? null : owner?.email;
 
   const related = await prisma.listing.findMany({
     where: {
@@ -165,9 +169,15 @@ export default async function ProductDetailPage({
                 <Badge variant="outline" className="rounded-full capitalize">
                   {effectiveStatus(listing)}
                 </Badge>
-                <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/10 px-2 py-0.5 text-[11px] font-semibold text-emerald-700 dark:text-emerald-400">
-                  <ShieldCheck className="h-3 w-3" /> Verified
-                </span>
+                {anonymous ? (
+                  <span className="inline-flex items-center gap-1 rounded-full bg-muted px-2 py-0.5 text-[11px] font-semibold text-muted-foreground">
+                    <EyeOff className="h-3 w-3" /> Anonymous listing
+                  </span>
+                ) : (
+                  <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/10 px-2 py-0.5 text-[11px] font-semibold text-emerald-700 dark:text-emerald-400">
+                    <ShieldCheck className="h-3 w-3" /> Verified
+                  </span>
+                )}
               </div>
 
               <h1 className="text-[22px] font-bold leading-tight tracking-tight lg:text-2xl">
@@ -212,21 +222,63 @@ export default async function ProductDetailPage({
 
               <div className="hidden lg:block">
                 <ContactActions
-                  email={owner?.email}
+                  email={contactEmail}
                   title={listing.title}
                   listingId={listing.id}
                   isWanted={isWanted}
+                  anonymous={anonymous}
                   variant="dialog"
                 />
               </div>
 
               <p className="hidden items-center justify-center gap-1.5 text-xs text-muted-foreground lg:flex">
-                <ShieldCheck className="h-4 w-4 text-emerald-600" />
-                Verified trader · Response within 24h
+                {anonymous ? (
+                  <>
+                    <EyeOff className="h-4 w-4" />
+                    Anonymous trader · Secure messaging
+                  </>
+                ) : (
+                  <>
+                    <ShieldCheck className="h-4 w-4 text-emerald-600" />
+                    Verified trader · Response within 24h
+                  </>
+                )}
               </p>
             </section>
 
-            {owner ? (
+            {owner && anonymous ? (
+              <section className="rounded-2xl border bg-card p-4 lg:p-6">
+                <div className="flex items-center gap-3">
+                  <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-muted text-muted-foreground">
+                    <EyeOff className="h-5 w-5" />
+                  </span>
+                  <div className="min-w-0 flex-1">
+                    <p className="truncate font-semibold">Anonymous trader</p>
+                    <p className="truncate text-xs text-muted-foreground">
+                      Company profile hidden
+                    </p>
+                  </div>
+                </div>
+
+                <p className="mt-4 border-t pt-4 text-xs text-muted-foreground">
+                  This company has chosen not to display its profile on this
+                  listing. You can still message them securely through the
+                  platform.
+                </p>
+
+                {/* Mobile: contact actions live here (replaces the floating bar) */}
+                <div className="mt-4 lg:hidden">
+                  <ContactActions
+                    email={null}
+                    title={listing.title}
+                    listingId={listing.id}
+                    isWanted={isWanted}
+                    anonymous
+                  />
+                  <FavoriteButton listingId={listing.id} size="md" showLabel />
+                </div>
+              </section>
+            ) : owner ? (
               <section className="rounded-2xl border bg-card p-4 lg:p-6">
                 <div className="flex items-center gap-3">
                   <Link
@@ -286,7 +338,7 @@ export default async function ProductDetailPage({
                 {/* Mobile: contact actions live here (replaces the floating bar) */}
                 <div className="mt-4 lg:hidden">
                   <ContactActions
-                    email={owner?.email}
+                    email={owner.email}
                     title={listing.title}
                     listingId={listing.id}
                     isWanted={isWanted}
@@ -305,7 +357,7 @@ export default async function ProductDetailPage({
                   <Star className="h-3.5 w-3.5" />
                 </Button>
               </section>
-              ) : null}
+            ) : null}
           </div>
         </div>
 
@@ -347,7 +399,11 @@ export default async function ProductDetailPage({
               <InfoTile
                 icon={<ShieldCheck className="h-5 w-5" />}
                 title="Trade assurance"
-                text="Verified trader · Secure communication"
+                text={
+                  anonymous
+                    ? "Anonymous trader · Secure communication"
+                    : "Verified trader · Secure communication"
+                }
               />
             </div>
           </section>

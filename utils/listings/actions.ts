@@ -77,6 +77,8 @@ function listingPayload(values: ListingFormValues) {
 
   return {
     type: values.type,
+    // Hides the company profile on the public listing when true.
+    anonymous: values.anonymous,
     title: values.title,
     description: values.description,
     category: values.category,
@@ -158,7 +160,8 @@ async function syncListingExtras(
     originCountry: values.originCountry || null,
     technicalSpecs: values.technicalSpecs || null,
     tags: tags.flatMap((tag) => [tag.slug, tag.name]),
-    companyName: user.companyName ?? null,
+    // Anonymous listings must not be findable by the owner's company name.
+    companyName: values.anonymous ? null : user.companyName ?? null,
   });
 
   await prisma.listing.update({
@@ -172,6 +175,11 @@ function revalidateListings(_userId: string, listingId?: string) {
   revalidatePath("/[locale]/dashboard/listings", "page");
   if (listingId) {
     revalidatePath("/[locale]/dashboard/listings/[id]", "page");
+    // Visibility (anonymous/normal) and edits change public pages too.
+    revalidatePath("/[locale]/products", "page");
+    revalidatePath("/[locale]/products/[id]", "page");
+    revalidatePath("/[locale]/profile/[userId]", "page");
+    revalidatePath("/[locale]", "page");
   }
 }
 
@@ -278,7 +286,7 @@ export async function createListing(
       await notifyFollowersOfListing(listing.id);
     }
 
-    revalidateListings(user.id);
+    revalidateListings(user.id, listing.id);
 
     return {
       status: "success",
@@ -367,6 +375,71 @@ export async function updateListing(
       message: "Could not save this listing. Please try again.",
     };
   }
+}
+
+/**
+ * Rebuild `searchText` after a visibility change so an anonymous listing no
+ * longer matches the owner's company name, and a normal listing matches it
+ * again.
+ */
+async function rebuildListingSearchText(listingId: string, anonymous: boolean) {
+  const listing = await prisma.listing.findUnique({
+    where: { id: listingId },
+    include: {
+      user: { select: { companyName: true } },
+      tags: { include: { tag: { select: { slug: true, name: true } } } },
+    },
+  });
+  if (!listing) return;
+
+  const category = await prisma.category.findUnique({
+    where: { slug: listing.category },
+    select: { name: true },
+  });
+
+  const searchText = buildListingSearchText({
+    title: listing.title,
+    description: listing.description,
+    category: listing.category,
+    categoryLabel: category?.name ?? null,
+    location: listing.location,
+    countryCode: listing.countryCode,
+    countryName: listing.countryCode ? countryName(listing.countryCode) : null,
+    quantity: listing.quantity,
+    moq: listing.moq,
+    certifications: listing.certifications,
+    incoterms: listing.incoterms,
+    originCountry: listing.originCountry,
+    technicalSpecs: listing.technicalSpecs,
+    tags: listing.tags.flatMap(({ tag }) => [tag.slug, tag.name]),
+    companyName: anonymous ? null : listing.user?.companyName ?? null,
+  });
+
+  await prisma.listing.update({
+    where: { id: listingId },
+    data: { searchText },
+  });
+}
+
+/**
+ * Switch an existing listing between the normal company profile and anonymous
+ * mode. Scoped to the owner; does not touch status, expiry or followers.
+ */
+export async function setListingAnonymous(
+  id: string,
+  anonymous: boolean
+): Promise<void> {
+  const user = await getCurrentUser();
+  if (!user) throw new Error("Unauthorized");
+
+  const result = await prisma.listing.updateMany({
+    where: { id, userId: user.id },
+    data: { anonymous },
+  });
+  if (!result.count) throw new Error("Listing not found");
+
+  await rebuildListingSearchText(id, anonymous);
+  revalidateListings(user.id, id);
 }
 
 export async function deleteListing(id: string): Promise<void> {

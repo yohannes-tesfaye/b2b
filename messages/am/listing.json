@@ -28,6 +28,16 @@
     "reviewTitle": "ግምገማ እና ማስገባት",
     "reviewNotice": "አዲስ እና የተሻሻሉ ዝርዝሮች ወዲያውኑ ይታተማሉ።",
     "untitled": "ያልተሰየመ ዝርዝር",
+    "visibilityTitle": "በዚህ ዝርዝር ላይ ማን መታየት አለበት?",
+    "visibilityHint": "ይህን በኋላ ማለትም ዝርዝሩ ከታተመ በኋላ መቀየር ይችላሉ።",
+    "visibilityLabel": "ታይነት",
+    "visibilityCompany": "የኩባንያዬን መገለጫ አሳይ",
+    "visibilityCompanyHint": "ገዢዎች የኩባንያ ስምዎን፣ መገለጫዎን እና የመገኛ መረጃዎን ያያሉ።",
+    "visibilityAnonymous": "ስም ሳይገለጽ አስገባ",
+    "visibilityAnonymousHint": "የኩባንያ ስምዎ፣ አርማዎ፣ የመገለጫ አገናኝዎ እና የመገኛ መረጃዎ ተደብቀው ይቆያሉ።",
+    "visibilityCompanyValue": "የኩባንያ መገለጫ ይታያል",
+    "visibilityAnonymousValue": "ስም ያልተገለጸ (ኩባንያ ተደብቋል)",
+    "visibilityWarning": "ርዕስዎ፣ መግለጫዎ እና ምስሎችዎ አሁንም ሊለዩዎት ይችላሉ። ከማስገባትዎ በፊት የኩባንያ ስሞችን፣ አርማዎችን እና የመገኛ መረጃዎችን ያስወግዱ።",
     "fix": {
       "generic": "ይህን መስክ አስተካክለው እንደገና ይሞክሩ።",
       "title": "አጭር የምርት ስም ይጨምሩ፣ ከ5 እስከ 12 ቃላት።",
@@ -81,7 +91,9 @@
       "close": "ዝርዝር ዝጋ",
       "delete": "ሰርዝ",
       "edit": "አርትዕ",
-      "view": "ይመልከቱ"
+      "view": "ይመልከቱ",
+      "postAnonymously": "ስም ሳይገለጽ አስገባ",
+      "showCompanyProfile": "የኩባንያ መገለጫ አሳይ"
     },
     "confirm": {
       "renewTitle": "ዝርዝሩ ይታደስ?",
@@ -99,6 +111,12 @@
       "deleteTitle": "ዝርዝሩ ይሰረዝ?",
       "deleteDesc": "ይህ ዝርዝሩን በቋሚነት ያስወግዳል።",
       "deleteConfirm": "ዝርዝር ሰርዝ",
+      "anonymousTitle": "ይህን ዝርዝር ስም ሳይገለጽ ያስገቡ?",
+      "anonymousDesc": "የኩባንያ ስምዎ፣ መገለጫዎ፣ ኢሜይልዎ እና የመገለጫ አገናኞችዎ ከሕዝብ ዝርዝር ይደበቃሉ። ኩባንያዎ ከርዕስ፣ ከመግለጫ ወይም ከምስሎች ሊለይ ይችላል። አስቀድመው የተላኩ ማሳወቂያዎች ሊመለሱ አይችሉም።",
+      "anonymousConfirm": "ስም ሳይገለጽ አስገባ",
+      "companyTitle": "የኩባንያዎን መገለጫ እንደገና ያሳዩ?",
+      "companyDesc": "ገዢዎች በዚህ ዝርዝር ላይ የኩባንያ ስምዎን፣ የመገለጫ አገናኝዎን እና የመገኛ መረጃዎን እንደገና ያያሉ።",
+      "companyConfirm": "የኩባንያ መገለጫ አሳይ",
       "cancel": "ሰርዝ"
     },
     "toast": {
@@ -111,7 +129,10 @@
       "failedSold": "ዝርዝሩን እንደተሸጠ ምልክት ማድረግ አልተቻለም",
       "failedReopen": "ዝርዝሩን እንደገና መክፈት አልተቻለም",
       "failedClose": "ዝርዝሩን መዝጋት አልተቻለም",
-      "failedDelete": "ዝርዝሩን መሰረዝ አልተቻለም"
+      "failedDelete": "ዝርዝሩን መሰረዝ አልተቻለም",
+      "anonymous": "ዝርዝሩ አሁን ስም ሳይገለጽ ነው",
+      "company": "የኩባንያ መገለጫው አሁን ይታያል",
+      "failedVisibility": "የዝርዝሩን ታይነት ማዘመን አልተቻለም"
     },
     "banner": {
       "expiringTitle": "በቅርቡ የሚያበቁ ዝርዝሮች",
@@ -140,6 +161,14 @@
       "failedRestore": "ዝርዝሩን መመለስ አልተቻለም",
       "failedHide": "ዝርዝሩን መደበቅ አልተቻለም"
     }
+  },
+  "anonymous": {
+    "badge": "ስም ያልተገለጸ",
+    "trader": "ስም ያልተገለጸ ነጋዴ",
+    "companyHidden": "ይህ ኩባንያ በዚህ ዝርዝር ላይ መገለጫውን ላለማሳየት መርጧል።",
+    "contactNote": "መልእክትዎ ከዚህ ስም-ያልተገለጸ ዝርዝር ጀርባ ወዳለው የተረጋገጠ ኩባንያ ይደርሳል።",
+    "chatName": "ስም ያልተገለጸ ሻጭ",
+    "profileHidden": "መገለጫ ተደብቋል"
   },
   "userTier": {
     "free": "ነፃ",

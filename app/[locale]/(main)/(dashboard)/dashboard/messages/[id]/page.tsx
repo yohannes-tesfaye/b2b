@@ -6,7 +6,7 @@ import { ChatBubble } from "@/components/inquiries/ChatBubble";
 import { DateSeparator } from "@/components/inquiries/DateSeparator";
 import { ReplyForm } from "@/components/inquiries/reply-form";
 import { Link } from "@/i18n/navigation";
-import { ArrowLeft, Package } from "lucide-react";
+import { ArrowLeft, EyeOff, Package } from "lucide-react";
 import { categoryLabel } from "@/lib/listings";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { initialsFrom } from "@/lib/profile";
@@ -32,6 +32,7 @@ export default async function ThreadPage({
           type: true,
           quantity: true,
           images: true,
+          anonymous: true,
         },
       },
       buyer: { select: { id: true, name: true, companyName: true, image: true } },
@@ -67,6 +68,8 @@ export default async function ThreadPage({
   await markRead(id);
 
   const counterpart = isBuyer ? conversation.seller : conversation.buyer;
+  // The buyer of an anonymous listing never sees the seller's company here.
+  const maskedSeller = isBuyer && conversation.listing.anonymous;
 
   // The listing this whole thread is about; shown as a reply preview on messages.
   const listingRef = {
@@ -113,22 +116,34 @@ export default async function ThreadPage({
         >
           <ArrowLeft className="h-5 w-5" />
         </Link>
-        <Link href={`/profile/${counterpart.id}`} className="shrink-0">
-          <Avatar className="h-11 w-11">
-            {counterpart.image ? (
-              <AvatarImage src={counterpart.image} alt={counterpart.name ?? ""} />
-            ) : null}
-            <AvatarFallback className="text-xs font-bold">
-              {initialsFrom(counterpart.name || counterpart.companyName || "?")}
-            </AvatarFallback>
-          </Avatar>
-        </Link>
-        <div className="min-w-0 flex-1">
-          <Link href={`/profile/${counterpart.id}`} className="block">
-            <p className="truncate text-sm font-semibold hover:underline">
-              {counterpart.companyName || counterpart.name || "Unknown"}
-            </p>
+        {maskedSeller ? (
+          <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-muted text-muted-foreground">
+            <EyeOff className="h-5 w-5" />
+          </div>
+        ) : (
+          <Link href={`/profile/${counterpart.id}`} className="shrink-0">
+            <Avatar className="h-11 w-11">
+              {counterpart.image ? (
+                <AvatarImage src={counterpart.image} alt={counterpart.name ?? ""} />
+              ) : null}
+              <AvatarFallback className="text-xs font-bold">
+                {initialsFrom(counterpart.name || counterpart.companyName || "?")}
+              </AvatarFallback>
+            </Avatar>
           </Link>
+        )}
+        <div className="min-w-0 flex-1">
+          {maskedSeller ? (
+            <p className="truncate text-sm font-semibold">
+              {t("thread.anonymousSeller")}
+            </p>
+          ) : (
+            <Link href={`/profile/${counterpart.id}`} className="block">
+              <p className="truncate text-sm font-semibold hover:underline">
+                {counterpart.companyName || counterpart.name || "Unknown"}
+              </p>
+            </Link>
+          )}
           <p className="truncate text-xs text-muted-foreground">
             {conversation.listing.title}
           </p>
@@ -185,6 +200,7 @@ export default async function ThreadPage({
                 isGrouped={grouped}
                 attachment={msg.attachment}
                 senderId={msg.senderId}
+                masked={maskedSeller && msg.senderId === conversation.sellerId}
                 listing={msg.viaListing ? listingRef : null}
               />
             );

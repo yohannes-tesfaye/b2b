@@ -2,6 +2,7 @@
   "product": {
     "supplier": "Supplier",
     "wanted": "Wanted",
+    "anonymousBadge": "Anonymous",
     "availableGoodsEyebrow": "Available goods",
     "availableGoodsEmpty": "No available goods listed yet.",
     "searchResultsTitle": "Results for {query}",

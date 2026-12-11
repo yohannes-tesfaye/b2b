@@ -39,6 +39,13 @@ export function StepReview({
   const images = lines(values.images);
 
   const common: { label: string; value: ReactNode }[] = [
+    {
+      label: t("visibilityLabel"),
+      value:
+        values.anonymous === "true"
+          ? t("visibilityAnonymousValue")
+          : t("visibilityCompanyValue"),
+    },
     { label: "Category", value: orDash(values.category) },
     { label: "Quantity", value: orDash(values.quantity) },
     { label: "Region", value: orDash(values.regionSlug) },

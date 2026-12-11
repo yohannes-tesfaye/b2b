@@ -28,6 +28,16 @@
     "reviewTitle": "Review & submit",
     "reviewNotice": "New and edited listings are published immediately.",
     "untitled": "Untitled listing",
+    "visibilityTitle": "Who should appear on this listing?",
+    "visibilityHint": "You can change this later, even after the listing is live.",
+    "visibilityLabel": "Visibility",
+    "visibilityCompany": "Show my company profile",
+    "visibilityCompanyHint": "Buyers see your company name, profile and contact details.",
+    "visibilityAnonymous": "Post anonymously",
+    "visibilityAnonymousHint": "Your company name, logo, profile link and contact details stay hidden.",
+    "visibilityCompanyValue": "Company profile shown",
+    "visibilityAnonymousValue": "Anonymous (company hidden)",
+    "visibilityWarning": "Your title, description and images can still identify you. Remove company names, logos and contact details before posting.",
     "fix": {
       "generic": "Check this field and try again.",
       "title": "Add a short product name, around 5 to 12 words.",
@@ -81,7 +91,9 @@
       "close": "Close listing",
       "delete": "Delete",
       "edit": "Edit",
-      "view": "View"
+      "view": "View",
+      "postAnonymously": "Post anonymously",
+      "showCompanyProfile": "Show company profile"
     },
     "confirm": {
       "renewTitle": "Renew listing?",
@@ -99,6 +111,12 @@
       "deleteTitle": "Delete listing?",
       "deleteDesc": "This permanently removes the listing.",
       "deleteConfirm": "Delete listing",
+      "anonymousTitle": "Post this listing anonymously?",
+      "anonymousDesc": "Your company name, profile, email and profile links will be hidden from the public listing. Your company can still be identified from the title, description or images. Notifications already sent cannot be recalled.",
+      "anonymousConfirm": "Post anonymously",
+      "companyTitle": "Show your company profile again?",
+      "companyDesc": "Buyers will see your company name, profile link and contact details on this listing again.",
+      "companyConfirm": "Show company profile",
       "cancel": "Cancel"
     },
     "toast": {
@@ -111,7 +129,10 @@
       "failedSold": "Failed to mark listing as sold",
       "failedReopen": "Failed to reopen listing",
       "failedClose": "Failed to close listing",
-      "failedDelete": "Failed to delete listing"
+      "failedDelete": "Failed to delete listing",
+      "anonymous": "Listing is now anonymous",
+      "company": "Company profile is now visible",
+      "failedVisibility": "Failed to update listing visibility"
     },
     "banner": {
       "expiringTitle": "Listings expiring soon",
@@ -140,6 +161,14 @@
       "failedRestore": "Failed to restore listing",
       "failedHide": "Failed to hide listing"
     }
+  },
+  "anonymous": {
+    "badge": "Anonymous",
+    "trader": "Anonymous trader",
+    "companyHidden": "This company has chosen not to display its profile on this listing.",
+    "contactNote": "Your message reaches the verified company behind this listing.",
+    "chatName": "Anonymous seller",
+    "profileHidden": "Profile hidden"
   },
   "userTier": {
     "free": "Free",

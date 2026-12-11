@@ -2,6 +2,7 @@
   "product": {
     "supplier": "አቅራቢ",
     "wanted": "ፈላጊ",
+    "anonymousBadge": "ስም ያልተገለጸ",
     "availableGoodsEyebrow": "ያሉ ሸቀጦች",
     "availableGoodsEmpty": "እስካሁን የተዘረዘሩ ያሉ ሸቀጦች የሉም።",
     "searchResultsTitle": "የፍለጋ ውጤቶች፦ {query}",

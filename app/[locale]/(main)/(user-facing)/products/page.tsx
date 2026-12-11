@@ -66,7 +66,11 @@ export default async function ProductPage({
   if (type) and.push({ type });
   if (selectedCategories.length) and.push({ category: { in: selectedCategories } });
   if (country) and.push({ countryCode: country });
-  if (industry) and.push({ user: { industry } });
+  if (industry) {
+    // The industry facet comes from the owner's profile, so anonymous
+    // listings are excluded while an industry filter is active.
+    and.push({ user: { industry } }, { anonymous: false });
+  }
   if (tag) and.push({ tags: { some: { tag: { slug: tag } } } });
   if (q) {
     // searchText already contains title, description, category and tag names,

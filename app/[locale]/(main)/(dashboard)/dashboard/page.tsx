@@ -4,6 +4,7 @@ import {
   CalendarClock,
   CheckCircle2,
   Clock,
+  EyeOff,
   Package,
   Plus,
   UserRound,
@@ -264,6 +265,11 @@ export default async function UserDashboardPage() {
                     </Link>
                     <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
                       <span>{typeLabel(listing.type)}</span>
+                      {listing.anonymous ? (
+                        <span className="inline-flex items-center gap-1 rounded-full bg-muted px-1.5 py-0.5 text-[10px] font-medium">
+                          <EyeOff className="size-3" /> Anonymous
+                        </span>
+                      ) : null}
                       <span>·</span>
                       <span>{categoryLabel(listing.category)}</span>
                       <span>·</span>

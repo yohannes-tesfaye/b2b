@@ -27,7 +27,8 @@
       "notAuthorized": "ፈቃድ የለም",
       "noMessagesYet": "ገና መልዕክት የለም። ውይይቱን ይጀምሩ!",
       "listingContext": "ማስታወቂያ",
-      "viewProfile": "መገለጫ ይመልከቱ"
+      "viewProfile": "መገለጫ ይመልከቱ",
+      "anonymousSeller": "ስም ያልተገለጸ ሻጭ"
     },
     "input": {
       "placeholder": "መልዕክት ይጻፉ...",
