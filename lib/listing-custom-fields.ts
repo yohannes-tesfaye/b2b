@@ -20,8 +20,8 @@ function cleanText(value: unknown, max: number): string {
 }
 
 /**
- * Tolerant reader for DB/unknown input. Never throws; returns only valid rows.
- * Used by display surfaces so corrupt data can't break a page.
+ * Tolerant reader for DB/unknown input. Never throws; returns only complete rows.
+ * Used by display surfaces so corrupt/partial data can't break a page.
  */
 export function parseCustomFields(input: unknown): CustomField[] {
   let rows: unknown = input;
@@ -50,9 +50,38 @@ export function parseCustomFields(input: unknown): CustomField[] {
   return out;
 }
 
+/**
+ * Lossless reader for the editor/draft. Preserves blank and half-filled rows so
+ * "Add field" and mid-keystroke state survive the JSON round-trip.
+ */
+export function readCustomFieldRows(input: unknown): CustomField[] {
+  let rows: unknown = input;
+
+  if (typeof rows === "string") {
+    const trimmed = rows.trim();
+    if (!trimmed) return [];
+    try {
+      rows = JSON.parse(trimmed);
+    } catch {
+      return [];
+    }
+  }
+
+  if (!Array.isArray(rows)) return [];
+
+  const out: CustomField[] = [];
+  for (const row of rows) {
+    if (!isRecord(row)) continue;
+    const label = cleanText(row.label, CUSTOM_FIELD_LIMITS.label);
+    const value = cleanText(row.value, CUSTOM_FIELD_LIMITS.value);
+    out.push({ label, value });
+    if (out.length >= CUSTOM_FIELD_LIMITS.maxFields) break;
+  }
+  return out;
+}
+
 export function serializeCustomFields(fields: CustomField[]): string {
-  const clean = parseCustomFields(fields);
-  return JSON.stringify(clean);
+  return JSON.stringify(readCustomFieldRows(fields));
 }
 
 export type CustomFieldIssue = { index: number; field: "label" | "value" | "row"; message: string };

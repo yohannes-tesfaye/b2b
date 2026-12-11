@@ -6,14 +6,14 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import {
   CUSTOM_FIELD_LIMITS,
-  parseCustomFields,
+  readCustomFieldRows,
   serializeCustomFields,
   type CustomField,
 } from "@/lib/listing-custom-fields";
 import { FormField } from "./form-field";
 
 function rowsFromValue(value: string): CustomField[] {
-  return parseCustomFields(value);
+  return readCustomFieldRows(value);
 }
 
 /**
@@ -35,9 +35,9 @@ export function CustomFieldsInput({
   const rows = rowsFromValue(value);
   const canAdd = rows.length < CUSTOM_FIELD_LIMITS.maxFields;
 
-  const commit = (next: CustomField[]) => {
+  const commit = (next: CustomField[], touch = false) => {
     onChange(serializeCustomFields(next));
-    onTouch();
+    if (touch) onTouch();
   };
 
   const updateRow = (index: number, patch: Partial<CustomField>) => {
@@ -46,12 +46,12 @@ export function CustomFieldsInput({
   };
 
   const removeRow = (index: number) => {
-    commit(rows.filter((_, i) => i !== index));
+    commit(rows.filter((_, i) => i !== index), true);
   };
 
   const addRow = () => {
     if (!canAdd) return;
-    commit([...rows, { label: "", value: "" }]);
+    commit([...rows, { label: "", value: "" }], true);
   };
 
   return (
