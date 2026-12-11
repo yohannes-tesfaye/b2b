@@ -79,14 +79,6 @@ export default async function AuthSplitLayout({
   return (
     <main className="flex min-h-[calc(100vh-2.5rem)] items-center justify-center bg-background px-4 py-8 sm:px-6 sm:py-12">
       <div className="w-full max-w-5xl">
-        <Link
-          href="/"
-          className="mb-4 inline-flex items-center gap-1.5 text-sm text-muted-foreground transition-colors hover:text-foreground lg:hidden"
-        >
-          <ArrowLeft className="size-4" aria-hidden="true" />
-          {t("backToHome")}
-        </Link>
-
         <div
           className={cn(
             "grid overflow-hidden rounded-3xl bg-card shadow-xl ring-1 ring-border/60 lg:grid-cols-2",
@@ -115,16 +107,6 @@ export default async function AuthSplitLayout({
             </div>
 
             {children}
-
-            <p className="mt-6 text-center text-sm text-muted-foreground lg:hidden">
-              {prompt}{" "}
-              <Link
-                href={switchHref}
-                className="font-medium text-primary underline-offset-4 hover:underline"
-              >
-                {switchLabel}
-              </Link>
-            </p>
 
             <div className="mt-6 flex flex-wrap items-center justify-center gap-4 text-xs text-muted-foreground">
               {AUTH_FOOTER_LINKS.map((link) => (
