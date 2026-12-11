@@ -46,6 +46,18 @@
       "images": "እስከ 6 አገናኞች ይጨምሩ፣ ሁሉም በhttp:// ወይም https:// የሚጀምሩ።",
       "regionSlug": "ይህ ዝርዝር የሚገኝበትን ክልል ይምረጡ።",
       "citySlug": "በተመረጠው ክልል ውስጥ ከተማ ይምረጡ ወይም ባዶ ይተዉት።"
+    },
+    "customFields": {
+      "title": "ተጨማሪ መስኮች",
+      "hint": "እንደ ንጽህና፣ ማሸጊያ ወይም ደረጃ ያሉ ተጨማሪ ዝርዝሮችን ያክሉ። አማራጭ ነው።",
+      "add": "መስክ ጨምር",
+      "empty": "ምንም ተጨማሪ መስክ አልተጨመረም።",
+      "label": "መለያ",
+      "value": "ዋጋ/ዝርዝር",
+      "labelPlaceholder": "ለምሳሌ፦ ንጽህና",
+      "valuePlaceholder": "ለምሳሌ፦ 99.5%",
+      "remove": "አስወግድ",
+      "count": "{count}/{max} መስኮች"
     }
   },
   "adminApproval": {
