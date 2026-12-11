@@ -12,7 +12,6 @@ import {
 import { buildListingSearchText } from "@/lib/search";
 import { notifyFollowersOfListing } from "@/lib/notifications";
 import { parseTagSlugs, tagSlugToLabel } from "@/lib/slug";
-import { parseCustomFields } from "@/lib/listing-custom-fields";
 import { countryName } from "@/lib/countries";
 import {
   LISTING_FORM_FIELD_KEYS,
