@@ -12,6 +12,7 @@ import {
 import { buildListingSearchText } from "@/lib/search";
 import { notifyFollowersOfListing } from "@/lib/notifications";
 import { parseTagSlugs, tagSlugToLabel } from "@/lib/slug";
+import { parseCustomFields } from "@/lib/listing-custom-fields";
 import { countryName } from "@/lib/countries";
 import {
   LISTING_FORM_FIELD_KEYS,
@@ -102,6 +103,7 @@ function listingPayload(values: ListingFormValues) {
     certifications: wanted ? null : values.certifications || null,
     incoterms: wanted ? null : values.incoterms || null,
     originCountry: wanted ? null : values.originCountry || null,
+    customFields: values.customFields,
   };
 }
 
@@ -157,6 +159,7 @@ async function syncListingExtras(
     incoterms: values.incoterms || null,
     originCountry: values.originCountry || null,
     technicalSpecs: values.technicalSpecs || null,
+    customFields: values.customFields,
     tags: tags.flatMap((tag) => [tag.slug, tag.name]),
     companyName: user.companyName ?? null,
   });

@@ -367,6 +367,7 @@ export const listingDetailsStepSchema = listingBaseSchema
     price: true,
     deliveryOptions: true,
     images: true,
+    customFields: true,
   })
   .superRefine((values, ctx) => {
     refineImages(values, ctx);

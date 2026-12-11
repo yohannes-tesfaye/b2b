@@ -2,6 +2,7 @@
 
 import { useTranslations } from "next-intl";
 import { LISTING_LIMITS } from "@/lib/validation/listing";
+import { CustomFieldsInput } from "./custom-fields-input";
 import { ListingImageInput } from "./listing-image-input";
 import { TextField } from "./text-field";
 import type { StepProps } from "./types";
@@ -75,6 +76,12 @@ export function StepDetailsWanted({
         maxLength={LISTING_LIMITS.technicalDocument}
         onChange={(value) => onChange("technicalDocument", value)}
         onTouch={() => onTouch("technicalDocument")}
+      />
+      <CustomFieldsInput
+        value={values.customFields}
+        error={errors.customFields}
+        onChange={(value) => onChange("customFields", value)}
+        onTouch={() => onTouch("customFields")}
       />
       <ListingImageInput
         value={values.images}

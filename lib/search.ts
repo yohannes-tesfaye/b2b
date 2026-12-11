@@ -25,6 +25,7 @@ export type SearchTextSource = {
   incoterms?: string | null;
   originCountry?: string | null;
   technicalSpecs?: string | null;
+  customFields?: Array<{ label: string; value: string }> | null;
   tags?: Array<string | null | undefined>;
   companyName?: string | null;
 };
@@ -36,6 +37,7 @@ function normalize(value: string | null | undefined): string {
 }
 
 export function buildListingSearchText(source: SearchTextSource): string {
+  const customFieldParts = (source.customFields ?? []).flatMap((f) => [f.label, f.value]);
   const parts = [
     source.title,
     source.description,
@@ -50,6 +52,7 @@ export function buildListingSearchText(source: SearchTextSource): string {
     source.incoterms,
     source.originCountry,
     source.technicalSpecs,
+    ...customFieldParts,
     source.companyName,
     ...(source.tags ?? []),
   ]

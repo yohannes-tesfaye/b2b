@@ -15,6 +15,7 @@ export type FixKey =
   | "price"
   | "deliveryOptions"
   | "images"
+  | "customFields"
   | "generic";
 
 /** Field id -> listingForm.fix.* key for the one-line suggested fix. */
@@ -35,4 +36,5 @@ export const FIX_KEY_BY_FIELD: Record<string, FixKey> = {
   price: "price",
   deliveryOptions: "deliveryOptions",
   images: "images",
+  customFields: "customFields",
 };

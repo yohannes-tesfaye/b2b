@@ -45,7 +45,8 @@
       "deliveryOptions": "Describe shipping terms and timing.",
       "images": "Add up to 6 links, each starting with http:// or https://.",
       "regionSlug": "Select the region where this listing is based.",
-      "citySlug": "Pick a city in the selected region, or leave it blank."
+      "citySlug": "Pick a city in the selected region, or leave it blank.",
+      "customFields": "Check each custom field has a unique label and a value."
     },
     "customFields": {
       "title": "Custom fields",
