@@ -111,11 +111,21 @@ export function PublicProfileHeader({
     .map((r) => r.trim())
     .filter(Boolean);
 
+  const companyName = user.companyName?.trim() || "";
+  const displayName = companyName || user.name?.trim() || "Unnamed";
+  // The person behind the company is secondary on a B2B profile.
+  const contactPerson = companyName ? user.name?.trim() || null : null;
+
+  const secondary = [contactPerson, ...roles]
+    .filter(Boolean)
+    .map((value) => (value as string).replace(/-/g, " "))
+    .join(" · ");
+
   const handleShare = async () => {
     const url = window.location.href;
     if (navigator.share) {
       try {
-        await navigator.share({ title: user.name ?? "Profile", url });
+        await navigator.share({ title: displayName, url });
       } catch {
         // user cancelled
       }
@@ -129,165 +139,182 @@ export function PublicProfileHeader({
     }
   };
 
-  return (
-    <div className="flex flex-col gap-4">
-      {/* Avatar + name row */}
-      <div className="flex items-start gap-4 sm:gap-6">
-        <Avatar className="h-20 w-20 shrink-0 sm:h-24 sm:w-24">
-          {user.image ? (
-            <AvatarImage src={user.image} alt={user.name ?? ""} />
-          ) : null}
-          <AvatarFallback className="text-2xl font-bold">
-            {initialsFrom(user.name || user.email)}
-          </AvatarFallback>
-        </Avatar>
+  const ratingCount = rating?.count ?? 0;
+  const averageRating = rating?.average ?? 0;
 
-        <div className="min-w-0 flex-1">
-          <div className="flex flex-wrap items-center gap-2">
-            <h1 className="truncate text-xl font-bold sm:text-2xl">
-              {user.name || "Unnamed"}
-            </h1>
-            {user.verified ? (
-              <Badge
-                variant="secondary"
-                className="gap-1 bg-blue-500/10 text-blue-600 dark:text-blue-400"
-              >
-                <ShieldCheck className="h-3.5 w-3.5" />
-                {t("header.verified")}
-              </Badge>
-            ) : null}
+  return (
+    <section className="overflow-hidden rounded-3xl border border-border bg-card shadow-sm">
+      {/* Cover */}
+      <div className="relative h-20 overflow-hidden bg-gradient-to-br from-[#1f5c46] via-[#2a6e55] to-[#3d7d63] sm:h-28">
+        <div className="absolute -right-10 -top-16 size-52 rounded-full bg-white/10 blur-2xl" />
+        <div className="absolute -left-10 -bottom-16 size-40 rounded-full bg-white/10 blur-2xl" />
+        <div className="absolute inset-0 bg-[radial-gradient(120%_120%_at_85%_0%,rgba(224,177,92,0.25),transparent_55%)]" />
+      </div>
+
+      <div className="px-4 pb-5 sm:px-6 sm:pb-6">
+        <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
+          {/* Identity */}
+          <div className="flex min-w-0 items-end gap-3 sm:gap-4">
+            <Avatar className="-mt-10 size-20 shrink-0 ring-4 ring-card sm:-mt-14 sm:size-24">
+              {user.image ? (
+                <AvatarImage src={user.image} alt={displayName} />
+              ) : null}
+              <AvatarFallback className="text-xl font-bold sm:text-2xl">
+                {initialsFrom(user.name || user.companyName || user.email)}
+              </AvatarFallback>
+            </Avatar>
+
+            <div className="min-w-0 flex-1 pb-0.5">
+              <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+                <h1 className="max-w-full truncate text-xl font-bold tracking-tight sm:text-2xl">
+                  {displayName}
+                </h1>
+                {user.verified ? (
+                  <Badge
+                    variant="secondary"
+                    className="gap-1 bg-blue-500/10 text-blue-600 dark:text-blue-400"
+                  >
+                    <ShieldCheck className="h-3.5 w-3.5" />
+                    {t("header.verified")}
+                  </Badge>
+                ) : null}
+              </div>
+
+              {secondary ? (
+                <p className="mt-0.5 truncate text-sm capitalize text-muted-foreground">
+                  {secondary}
+                </p>
+              ) : null}
+
+              <div className="mt-1.5 flex flex-wrap items-center gap-1.5 text-xs text-muted-foreground">
+                {ratingCount > 0 ? (
+                  <>
+                    <RatingStars value={averageRating} size="xs" />
+                    <span className="font-semibold text-foreground">
+                      {averageRating.toFixed(1)}
+                    </span>
+                    <span>{t("header.reviewCount", { count: ratingCount })}</span>
+                  </>
+                ) : (
+                  <span>{t("header.noRating")}</span>
+                )}
+              </div>
+            </div>
           </div>
 
-          {user.companyName ? (
-            <p className="mt-0.5 text-sm text-muted-foreground">
-              {user.companyName}
-            </p>
-          ) : null}
-
-          {rating && rating.count > 0 ? (
-            <p className="mt-1 flex items-center gap-1.5 text-xs text-muted-foreground">
-              <RatingStars value={rating.average} size="xs" />
-              <span className="font-semibold text-foreground">
-                {rating.average.toFixed(1)}
-              </span>
-              <span>{t("header.reviewCount", { count: rating.count })}</span>
-            </p>
-          ) : null}
-
-          {roles.length ? (
-            <div className="mt-1.5 flex flex-wrap gap-1">
-              {roles.map((role) => (
-                <Badge key={role} variant="outline" className="text-xs capitalize">
-                  {role.replace(/-/g, " ")}
-                </Badge>
-              ))}
-            </div>
-          ) : null}
-        </div>
-      </div>
-
-      {/* Bio */}
-      {user.bio ? (
-        <p className="whitespace-pre-wrap text-sm leading-relaxed text-foreground">
-          {user.bio}
-        </p>
-      ) : null}
-
-      {/* Meta info */}
-      <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs text-muted-foreground">
-        {user.country ? (
-          <span className="inline-flex items-center gap-1">
-            <MapPin className="h-3.5 w-3.5" />
-            {countryName(user.country)}
-          </span>
-        ) : null}
-        {user.industry ? (
-          <span className="inline-flex items-center gap-1">
-            <Building2 className="h-3.5 w-3.5" />
-            {user.industry.replace(/-/g, " ")}
-          </span>
-        ) : null}
-        {user.companySize ? (
-          <span className="inline-flex items-center gap-1">
-            <Users className="h-3.5 w-3.5" />
-            {t("header.companySize", { size: user.companySize })}
-          </span>
-        ) : null}
-        {user.website ? (
-          <a
-            href={user.website.startsWith("http") ? user.website : `https://${user.website}`}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex items-center gap-1 text-primary hover:underline"
-          >
-            <Globe2 className="h-3.5 w-3.5" />
-            {user.website.replace(/^https?:\/\//, "")}
-          </a>
-        ) : null}
-        {memberSince ? (
-          <span className="inline-flex items-center gap-1">
-            <CalendarDays className="h-3.5 w-3.5" />
-            {t("header.memberSince", { date: memberSince })}
-          </span>
-        ) : null}
-      </div>
-
-      {/* Stats */}
-      <div className="grid grid-cols-2 gap-2 rounded-xl border bg-card px-4 py-3 sm:flex sm:items-center sm:gap-6">
-        <div className="text-center">
-          <p className="text-lg font-bold">{totalCount}</p>
-          <p className="text-xs text-muted-foreground">{t("header.listings")}</p>
-        </div>
-        <div className="hidden h-8 w-px bg-border sm:block" />
-        <div className="text-center">
-          <p className="text-lg font-bold">{activeCount}</p>
-          <p className="text-xs text-muted-foreground">{t("header.active")}</p>
-        </div>
-      </div>
-
-      {/* Action buttons */}
-      <div className="flex flex-wrap gap-2">
-        {isOwner ? (
-          <Button
-            className="min-w-0 flex-1"
-            render={<Link href="/dashboard/profile" />}
-            nativeButton={false}
-          >
-            {t("header.editProfile")}
-          </Button>
-        ) : (
-          <>
+          {/* Actions */}
+          <div className="flex items-center gap-2 lg:shrink-0 lg:pt-1">
+            {isOwner ? (
+              <Button
+                className="h-10 flex-1 rounded-full px-5 sm:flex-none"
+                render={<Link href="/dashboard/profile" />}
+                nativeButton={false}
+              >
+                {t("header.editProfile")}
+              </Button>
+            ) : (
+              <>
+                <Button
+                  className="h-10 flex-1 rounded-full px-4 sm:flex-none"
+                  onClick={handleMessage}
+                  disabled={isStartingChat}
+                >
+                  <MessageCircle className="h-4 w-4" />
+                  {isStartingChat ? t("header.openingChat") : t("header.message")}
+                </Button>
+                {follow ? (
+                  <FollowButton
+                    merchantId={user.id}
+                    merchantName={displayName}
+                    initialFollowing={follow.isFollowing}
+                    initialFollowerCount={follow.followerCount}
+                    isOwner={isOwner}
+                    isSignedIn={follow.isSignedIn}
+                    className="flex-1 sm:flex-none"
+                  />
+                ) : null}
+              </>
+            )}
             <Button
-              className="min-w-0 flex-1"
-              onClick={handleMessage}
-              disabled={isStartingChat}
+              variant="outline"
+              onClick={handleShare}
+              aria-label={t("header.share")}
+              className="h-10 shrink-0 rounded-full px-3 sm:px-4"
             >
-              <MessageCircle className="h-4 w-4" />
-              {isStartingChat ? t("header.openingChat") : t("header.message")}
+              <Share2 className="h-4 w-4" />
+              <span className="hidden sm:inline">{t("header.share")}</span>
             </Button>
-            {follow ? (
-              <FollowButton
-                merchantId={user.id}
-                merchantName={user.companyName || user.name || ""}
-                initialFollowing={follow.isFollowing}
-                initialFollowerCount={follow.followerCount}
-                isOwner={isOwner}
-                isSignedIn={follow.isSignedIn}
-                className="shrink-0"
-              />
-            ) : null}
-          </>
-        )}
-        <Button
-          variant="outline"
-          size="icon"
-          onClick={handleShare}
-          aria-label={t("header.share")}
-          className="shrink-0"
-        >
-          <Share2 className="h-4 w-4" />
-        </Button>
+          </div>
+        </div>
+
+        {/* Bio */}
+        {user.bio ? (
+          <p className="mt-3 whitespace-pre-wrap text-sm leading-relaxed text-foreground/90">
+            {user.bio}
+          </p>
+        ) : null}
+
+        {/* Quick facts */}
+        <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs text-muted-foreground">
+          {user.country ? (
+            <span className="inline-flex items-center gap-1">
+              <MapPin className="h-3.5 w-3.5" />
+              {countryName(user.country)}
+            </span>
+          ) : null}
+          {user.industry ? (
+            <span className="inline-flex items-center gap-1 capitalize">
+              <Building2 className="h-3.5 w-3.5" />
+              {user.industry.replace(/-/g, " ")}
+            </span>
+          ) : null}
+          {user.companySize ? (
+            <span className="inline-flex items-center gap-1">
+              <Users className="h-3.5 w-3.5" />
+              {t("header.companySize", { size: user.companySize })}
+            </span>
+          ) : null}
+          {user.website ? (
+            <a
+              href={user.website.startsWith("http") ? user.website : `https://${user.website}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1 text-primary hover:underline"
+            >
+              <Globe2 className="h-3.5 w-3.5" />
+              {user.website.replace(/^https?:\/\//, "")}
+            </a>
+          ) : null}
+          {memberSince ? (
+            <span className="inline-flex items-center gap-1">
+              <CalendarDays className="h-3.5 w-3.5" />
+              {t("header.memberSince", { date: memberSince })}
+            </span>
+          ) : null}
+        </div>
+
+        {/* Stats */}
+        <div className="mt-4 grid grid-cols-2 gap-px overflow-hidden rounded-2xl border border-border bg-border sm:grid-cols-4">
+          <Stat value={totalCount} label={t("header.listings")} />
+          <Stat value={activeCount} label={t("header.active")} />
+          <Stat value={follow?.followerCount ?? 0} label={t("header.followers")} />
+          <Stat
+            value={ratingCount > 0 ? averageRating.toFixed(1) : "—"}
+            label={t("header.rating")}
+          />
+        </div>
       </div>
+    </section>
+  );
+}
+
+function Stat({ value, label }: { value: number | string; label: string }) {
+  return (
+    <div className="bg-card px-3 py-2.5 text-center sm:text-left">
+      <p className="text-base font-bold leading-none tabular-nums sm:text-lg">{value}</p>
+      <p className="mt-1 text-[10px] font-medium uppercase tracking-wide text-muted-foreground sm:text-[11px]">
+        {label}
+      </p>
     </div>
   );
 }

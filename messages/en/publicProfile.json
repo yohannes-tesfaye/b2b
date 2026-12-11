@@ -7,6 +7,9 @@
       "reviewCount": "{count, plural, =1 {1 review} other {# reviews}}",
       "listings": "Listings",
       "active": "Active",
+      "followers": "Followers",
+      "rating": "Rating",
+      "noRating": "No reviews yet",
       "editProfile": "Edit profile",
       "message": "Message",
       "openingChat": "Opening chat…",
@@ -42,7 +45,8 @@
       "rating": "{rating} out of 5",
       "contact": "Contact",
       "contacting": "Opening chat…",
-      "edit": "Edit listing"
+      "edit": "Edit listing",
+      "anonymous": "Anonymous"
     },
     "status": {
       "pending": "Pending approval",
